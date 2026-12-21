@@ -26,7 +26,7 @@ Sei un astronauta di ritorno verso la Terra dopo una missione tra le stelle. All
 ### Come sono organizzate le 3 stanze (difficoltà crescente)
 
 **Stanza 1 · Ponte — basi e metodi grafici**
-1. Pannello smistamento energia (scalari vs vettori)
+1. Pannello smistamento energia (12 grandezze, ordine casuale: scalari vs vettori, incl. potenza, pressione, quantità di moto, campo elettrico)
 2. Vettori equipollenti (clicca i vettori equipollenti ad A)
 3. **Percorso e spostamento** (spazio percorso = scalare vs spostamento = vettore)
 4. Moltiplicatore scalare ($k\vec v$ sulla griglia, origine $(0;0)$)
