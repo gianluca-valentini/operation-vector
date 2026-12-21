@@ -17,15 +17,37 @@ Sei un astronauta di ritorno verso la Terra dopo una missione tra le stelle. All
 - **Modulo dalle componenti**: $v=\sqrt{v_x^2+v_y^2}$ (Cassetto di sicurezza)
 - **Versori** $\hat i, \hat j$ e notazione $\vec v=v_x\hat i+v_y\hat j$ (Hangar: assemblatore dei versori)
 - **Somma per componenti**: $\vec R=\vec A+\vec B$ (calibrazione rotta)
+- **Composizione di più spostamenti/vettori**: punta-coda e parallelogramma a più step, e composizione per componenti
+- **Prodotto scalare** ($\vec A\cdot\vec B = A_xB_x+A_yB_y$, segno e angolo)
+- **Prodotto vettoriale** ($\vec A\times\vec B$: componenti, modulo, regola della mano destra)
 - **Console finale** in prima persona: imposta $R_x$, $R_y$ e $|R|$ e avvia il rientro!
 
-### Enigmi bonus (6 prove extra)
-- **Vettori equipollenti**: riconosci modulo/direzione/verso uguali su punti diversi
-- **Moltiplicatore scalare**: posiziona $k\vec v$ sulla griglia ($k=3$)
-- **Bussola del quadrante**: modulo con Pitagora e quadrante dal segno delle componenti
-- **Sottrazione vettoriale**: posiziona $\vec D=\vec A-\vec B$ sulla griglia
-- **Pitagora spaziale**: raffica di 3 moduli da calcolare
-- **Trim di equilibrio**: trova $\vec C$ con $\vec A+\vec B+\vec C=\vec 0$
+### Come sono organizzate le 3 stanze (difficoltà crescente)
+
+**Stanza 1 · Ponte — basi e metodi grafici**
+1. Pannello smistamento energia (scalari vs vettori)
+2. Vettori equipollenti (clicca i vettori equipollenti ad A)
+3. Moltiplicatore scalare ($k\vec v$ sulla griglia)
+4. Terminale del Drone (somma punta-coda a 2 vettori)
+5. **Composizione di spostamenti** (somma di 3 vettori a più step: punta-coda + parallelogramma)
+
+**Stanza 2 · Laboratorio — componenti cartesiane**
+1. Terminale orizzontale ($v_x=v\cos\theta$)
+2. Terminale verticale ($v_y=v\sin\theta$)
+3. Pitagora spaziale (3 moduli a raffica)
+4. Bussola del quadrante (modulo + segno delle componenti)
+5. Cassetto di sicurezza ($|v|=\sqrt{v_x^2+v_y^2}$ + crafting $v_x+v_y$)
+6. Sottrazione vettoriale ($\vec D=\vec A-\vec B$ sulla griglia)
+
+**Stanza 3 · Hangar — algebra vettoriale**
+1. Assemblatore dei versori ($\vec v=v_x\hat i+v_y\hat j$)
+2. Composizione per componenti (3 vettori, a più step, poi modulo)
+3. Calibrazione rotta (somma per componenti → codice console)
+4. Prodotto scalare ($\vec A\cdot\vec B$ e tipo di angolo)
+5. Prodotto vettoriale ($\vec A\times\vec B$ in componenti + modulo)
+6. Trim di equilibrio ($\vec A+\vec B+\vec C=\vec 0$)
+
+**Finale — Console di Comando** in prima persona: imposta $R_x$, $R_y$ e $|R|$ e avvia il rientro!
 
 ## Caratteristiche
 

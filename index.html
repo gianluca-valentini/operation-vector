@@ -357,7 +357,11 @@ const ITEMS = {
   bussola: { icon:'📡', name:'Bussola del quadrante', desc:'Il segno delle componenti dice il quadrante: $v_x=-4$, $v_y=3$ → modulo $5$, quadrante II.' },
   opposto: { icon:'↩️', name:'Sottrazione vettoriale', desc:'$\\vec A-\\vec B=\\vec A+(-\\vec B)$: si sottraono le componenti. Con $\\vec A=(4;2)$, $\\vec B=(1;3)$: $\\vec D=(3;-1)$.' },
   calcolatore: { icon:'🧮', name:'Calcolatore di moduli', desc:'$|\\vec v|=\\sqrt{v_x^2+v_y^2}$: $(3;4)\\to 5$, $(-6;8)\\to 10$, $(5;-12)\\to 13$.' },
-  equilibrio: { icon:'⚖️', name:'Trim di equilibrio', desc:'Se $\\vec A+\\vec B+\\vec C=\\vec 0$ il sistema è in equilibrio: $\\vec C=-(\\vec A+\\vec B)$. Con $\\vec A=(6;2)$, $\\vec B=(-2;5)$: $\\vec C=(-4;-7)$.' }
+  equilibrio: { icon:'⚖️', name:'Trim di equilibrio', desc:'Se $\\vec A+\\vec B+\\vec C=\\vec 0$ il sistema è in equilibrio: $\\vec C=-(\\vec A+\\vec B)$. Con $\\vec A=(6;2)$, $\\vec B=(-2;5)$: $\\vec C=(-4;-7)$.' },
+  composizione: { icon:'🛤️', name:'Composizione di spostamenti', desc:'La somma di più vettori si costruisce incatenandoli punta-coda: il risultante va dalla coda del primo alla punta dell\'ultimo. In alternativa, col parallelogramma: A+B è la diagonale; poi si ripete con C (a più step).' },
+  comp_comp: { icon:'🧩', name:'Composizione per componenti', desc:'Con più vettori: R_x = A_x+B_x+C_x, R_y = A_y+B_y+C_y; poi |R| = √(R_x²+R_y²). Es. (3;2)+(−2;5)+(5;1) = (6;8), |R| = 10.' },
+  prodotto_scalare: { icon:'🎯', name:'Prodotto scalare', desc:'a·b = a_x b_x + a_y b_y = |a||b| cos θ. È uno scalare: positivo → angolo acuto, nullo → retto, negativo → ottuso.' },
+  prodotto_vettoriale: { icon:'🌀', name:'Prodotto vettoriale', desc:'a×b è perpendicolare ad a e b (regola della mano destra), con modulo |a||b| sin θ. Componenti: (a_y b_z−a_z b_y; a_z b_x−a_x b_z; a_x b_y−a_y b_x).' }
 };
 const RECIPES = [
   { a:'comp_vx', b:'comp_vy', out:'vettore', msg:'Componenti unite: ora hai il vettore scomposto!' },
@@ -392,6 +396,7 @@ const BOOK = [
 <p>La somma vettoriale è <b>commutativa</b> ($\vec a+\vec b=\vec b+\vec a$) e <b>associativa</b>. <b>Attenzione:</b> in generale $|\vec a+\vec b|\ne |\vec a|+|\vec b|$ (vale solo se i vettori hanno la stessa direzione e lo stesso verso).</p>
 <p><b>Sottrazione:</b> $\vec a-\vec b=\vec a+(-\vec b)$: si somma ad $\vec a$ il vettore opposto di $\vec b$.</p>
 <p><b>Moltiplicazione per uno scalare:</b> $k\vec v$ ha la stessa direzione di $\vec v$, modulo $|k|\cdot|\vec v|$; se $k>0$ stesso verso, se $k<0$ verso opposto. In componenti: $k\vec v=(k v_x;\,k v_y)$ (es. $3\cdot(2;1)=(6;3)$).</p>
+<p><b>Più di due vettori:</b> si procede a più step — prima $\vec A+\vec B$ (punta-coda o parallelogramma), poi si somma $\vec C$ al risultato. Proprietà associativa: $(\vec A+\vec B)+\vec C=\vec A+(\vec B+\vec C)$. Lo spostamento totale è il vettore che va dalla coda del primo alla punta dell'ultimo.</p>
 `},
   { icon:'📐', title:'Componenti cartesiane', html: String.raw`
 <p>Un vettore nel piano può essere scomposto lungo i due assi cartesiani. Se ha modulo $v$ e forma un angolo $\theta$ con l'asse $x$:</p>
@@ -415,6 +420,28 @@ const BOOK = [
 <div class="formula">$$\vec D=\vec A-\vec B \;\Rightarrow\; D_x=A_x-B_x,\quad D_y=A_y-B_y$$</div>
 <p>Poi si calcola il modulo con Pitagora: $|\vec R|=\sqrt{R_x^2+R_y^2}$.</p>
 <p><b>Esempio:</b> $\vec A=5\hat i+\hat j$ e $\vec B=-2\hat i+3\hat j$: $\vec R=(5-2)\hat i+(1+3)\hat j=3\hat i+4\hat j$ e $|\vec R|=\sqrt{3^2+4^2}=5$.</p>
+`},
+  { icon:'🎯', title:'Prodotto scalare', html: String.raw`
+<p>Il <b>prodotto scalare</b> di due vettori è un <b>numero</b> (uno scalare):</p>
+<div class="formula">$$\vec a\cdot\vec b = a_x b_x + a_y b_y$$</div>
+<p>Vale anche la forma geometrica:</p>
+<div class="formula">$$\vec a\cdot\vec b = |\vec a|\,|\vec b|\cos\theta$$</div>
+<p>dove $\theta$ è l'angolo tra i due vettori. Il <b>segno</b> del prodotto scalare dice l'angolo:</p>
+<ul>
+<li>$\vec a\cdot\vec b > 0$ → angolo <b>acuto</b>;</li>
+<li>$\vec a\cdot\vec b = 0$ → angolo <b>retto</b> (vettori perpendicolari);</li>
+<li>$\vec a\cdot\vec b < 0$ → angolo <b>ottuso</b>.</li>
+</ul>
+<p><b>Esempio:</b> $\vec A=(2;3)$ e $\vec B=(4;-1)$: $\vec A\cdot\vec B=2\cdot4+3\cdot(-1)=8-3=5>0$ → angolo acuto.</p>
+`},
+  { icon:'🌀', title:'Prodotto vettoriale', html: String.raw`
+<p>Il <b>prodotto vettoriale</b> $\vec a\times\vec b$ (in 3D) è un <b>vettore</b> perpendicolare al piano individuato da $\vec a$ e $\vec b$, con verso dato dalla <b>regola della mano destra</b> e modulo:</p>
+<div class="formula">$$|\vec a\times\vec b| = |\vec a|\,|\vec b|\sin\theta$$</div>
+<p>In componenti, con $\vec a=(a_x;a_y;a_z)$ e $\vec b=(b_x;b_y;b_z)$:</p>
+<div class="formula">$$\vec a\times\vec b = (a_y b_z-a_z b_y;\ a_z b_x-a_x b_z;\ a_x b_y-a_y b_x)$$</div>
+<p><b>Esempio:</b> $\vec A=(2;1;0)$ e $\vec B=(0;1;3)$:</p>
+<p>$$\vec A\times\vec B=(1\cdot3-0\cdot1;\ 0\cdot0-2\cdot3;\ 2\cdot1-1\cdot0)=(3;-6;2)$$</p>
+<p>e il modulo è $\sqrt{9+36+4}=\sqrt{49}=7$.</p>
 `}
 ];
 
@@ -435,7 +462,11 @@ const HINTS = {
   quadrante: { l1:'Il modulo è la lunghezza: Pitagora. Il segno delle componenti ti dice dove punta: v_x<0 e v_y>0 → secondo quadrante.', l2:'|v| = √((−4)² + 3²) = √25 = 5; x negativa e y positiva → quadrante II.' },
   sottrazione: { l1:'A − B = A + (−B): sottrai le componenti con il loro segno. Poi posiziona la punta di D partendo da O.', l2:'A=(4;2), B=(1;3): D = (4−1; 2−3) = (3;−1). Con O=(2;3), la punta va in (2+3; 3−1) = (5;2).' },
   modulo: { l1:'Pitagora: il modulo è la radice della somma dei quadrati delle componenti.', l2:'(3;4)→5 · (−6;8)→√(36+64)=10 · (5;−12)→√(25+144)=13.' },
-  equilibrio: { l1:'Per l\'equilibrio la somma vettoriale deve essere nulla: C_x = −(A_x+B_x), C_y = −(A_y+B_y).', l2:'A+B = (6−2; 2+5) = (4;7) → C = (−4; −7).' }
+  equilibrio: { l1:'Per l\'equilibrio la somma vettoriale deve essere nulla: C_x = −(A_x+B_x), C_y = −(A_y+B_y).', l2:'A+B = (6−2; 2+5) = (4;7) → C = (−4; −7).' },
+  composizione: { l1:'Punta-coda: ogni vettore parte dalla punta del precedente. Il totale va dalla coda del primo alla punta dell\'ultimo. Per il parallelogramma, A+B è la diagonale con la coda in S.', l2:'S=(1;1): A=(2;3)→(3;4); +B=(3;1)→(6;5); +C=(1;−2)→(7;3). Col parallelogramma su A e B (coda in S) la diagonale arriva in (6;5): lo stesso punto!' },
+  comp_comp: { l1:'Somma le componenti omonime un passo alla volta: prima A+B, poi (A+B)+C. Infine Pitagora per il modulo.', l2:'A+B = (3−2; 2+5) = (1;7); R = (1+5; 7+1) = (6;8); |R| = √(36+64) = 10.' },
+  dot: { l1:'Prodotto scalare in componenti: a·b = a_x·b_x + a_y·b_y. È un numero! Il segno dice l\'angolo: >0 acuto, =0 retto, <0 ottuso.', l2:'A·B = 2·4 + 3·(−1) = 8 − 3 = 5 > 0 → angolo acuto.' },
+  cross: { l1:'Prodotto vettoriale: è un vettore perpendicolare ad A e B (regola della mano destra), con componenti a_y b_z − a_z b_y, ecc.', l2:'A=(2;1;0), B=(0;1;3): A×B = (1·3−0·1; 0·0−2·3; 2·1−1·0) = (3; −6; 2); modulo √(9+36+4) = 7.' }
 };
 
 /* ------------------------------ HUD & OVERLAY HELPERS ------------------------------ */
@@ -592,11 +623,13 @@ function hintContext(){
     if (!state.solved.drone) return 'drone';
     if (!state.solved.equipollenti) return 'equipollenti';
     if (!state.solved.scalare) return 'scalare';
+    if (!state.solved.composizione) return 'composizione';
     return 'porta0';
   }
   if (state.room === 1){
     if (!state.solved.terminale_x) return 'terminale_x';
     if (!state.solved.terminale_y) return 'terminale_y';
+    if (!state.solved.modulo) return 'modulo';
     if (!state.solved.cassetto) return 'cassetto';
     if (!state.solved.quadrante) return 'quadrante';
     if (!state.solved.sottrazione) return 'sottrazione';
@@ -604,8 +637,10 @@ function hintContext(){
   }
   if (state.room === 2){
     if (!state.solved.versori) return 'versori';
+    if (!state.solved.comp_comp) return 'comp_comp';
     if (!state.solved.calibrazione) return 'calibrazione';
-    if (!state.solved.modulo) return 'modulo';
+    if (!state.solved.dot) return 'dot';
+    if (!state.solved.cross) return 'cross';
     if (!state.solved.equilibrio) return 'equilibrio';
     return 'porta2';
   }
@@ -743,7 +778,10 @@ function downloadPDF(){
       calibrazione:'Calibrazione rotta (somma componenti)',
       equipollenti:'Vettori equipollenti', scalare:'Moltiplicatore scalare',
       quadrante:'Bussola del quadrante', sottrazione:'Sottrazione vettoriale',
-      modulo:'Pitagora spaziale (moduli)', equilibrio:'Trim di equilibrio'
+      modulo:'Pitagora spaziale (moduli)', equilibrio:'Trim di equilibrio',
+      composizione:'Composizione di spostamenti (punta-coda + parallelogramma)',
+      comp_comp:'Composizione per componenti (multi-step)',
+      dot:'Prodotto scalare', cross:'Prodotto vettoriale'
     };
     let y = 20;
     doc.setFontSize(16); doc.setTextColor(20,90,160);
@@ -826,6 +864,7 @@ const ROOMS = [
       { id:'drone', label:'Terminale del Drone', x:680, y:430, w:120, h:84, r:130 },
       { id:'equipollenti', label:'Terminale delle equipollenze', x:480, y:170, w:120, h:100, r:130 },
       { id:'scalare', label:'Amplificatore scalare', x:260, y:480, w:120, h:100, r:130 },
+      { id:'composizione', label:'Composizione di spostamenti', x:490, y:490, w:120, h:100, r:130 },
       { id:'porta0', label:'Porta stagna', x:900, y:330, w:64, h:180, r:120 }
     ]
   },
@@ -834,6 +873,7 @@ const ROOMS = [
     objects:[
       { id:'terminale_x', label:'Terminale orizzontale (asse x)', x:190, y:180, w:120, h:100, r:130 },
       { id:'terminale_y', label:'Terminale verticale (asse y)', x:770, y:180, w:120, h:100, r:130 },
+      { id:'modulo', label:'Pitagora spaziale', x:650, y:320, w:120, h:100, r:130 },
       { id:'cassetto', label:'Cassetto di sicurezza', x:480, y:495, w:130, h:74, r:120 },
       { id:'quadrante', label:'Bussola vettoriale', x:150, y:470, w:120, h:100, r:130 },
       { id:'sottrazione', label:'Terminale sottrazione', x:790, y:470, w:120, h:100, r:130 },
@@ -845,7 +885,9 @@ const ROOMS = [
     objects:[
       { id:'versori', label:'Assemblatore dei versori', x:190, y:180, w:120, h:100, r:130 },
       { id:'calibrazione', label:'Pannello di calibrazione rotta', x:770, y:180, w:120, h:100, r:130 },
-      { id:'modulo', label:'Pitagora spaziale', x:360, y:480, w:120, h:100, r:130 },
+      { id:'comp_comp', label:'Composizione per componenti', x:360, y:480, w:120, h:100, r:130 },
+      { id:'dot', label:'Prodotto scalare', x:490, y:300, w:120, h:100, r:130 },
+      { id:'cross', label:'Prodotto vettoriale', x:150, y:330, w:120, h:100, r:120 },
       { id:'equilibrio', label:'Trim di equilibrio', x:640, y:480, w:120, h:100, r:130 },
       { id:'porta2', label:'Porta della cabina di comando', x:900, y:330, w:64, h:180, r:120 }
     ]
@@ -1070,6 +1112,10 @@ function drawObjects(roomIdx, t){
       case 'sottrazione': drawScreen(o, '#ff9db0', 'A − B', t, state.solved.sottrazione); break;
       case 'modulo': drawScreen(o, '#9bffc4', '√(x²+y²)', t, state.solved.modulo); break;
       case 'equilibrio': drawScreen(o, '#ffcf6b', 'A+B+C=0', t, state.solved.equilibrio); break;
+      case 'composizione': drawScreen(o, '#ffd36b', 'A+B+C', t, state.solved.composizione); break;
+      case 'comp_comp': drawScreen(o, '#8fe0ff', 'Rx, Ry', t, state.solved.comp_comp); break;
+      case 'dot': drawScreen(o, '#c9a6ff', 'a · b', t, state.solved.dot); break;
+      case 'cross': drawScreen(o, '#ff9db0', 'a × b', t, state.solved.cross); break;
     }
     // evidenzia oggetto vicino
     if (o.id === nearObjId){
@@ -1088,7 +1134,7 @@ function drawObjects(roomIdx, t){
       ctx.fillText(label, clamp(o.x, tw/2+6, W-tw/2-6), ly+1);
       ctx.restore();
     }
-    if (state.solved[o.id] && ['pannello','drone','terminale_x','terminale_y','cassetto','versori','calibrazione','equipollenti','scalare','quadrante','sottrazione','modulo','equilibrio'].includes(o.id)){
+    if (state.solved[o.id] && ['pannello','drone','terminale_x','terminale_y','cassetto','versori','calibrazione','equipollenti','scalare','quadrante','sottrazione','modulo','equilibrio','composizione','comp_comp','dot','cross'].includes(o.id)){
       CTX_check(o);
     }
   });
@@ -1331,6 +1377,9 @@ function interactWith(id){
     case 'scalare':
       if (state.solved.scalare) return alreadySolved('L\'Amplificatore scalare');
       return openScalare();
+    case 'composizione':
+      if (state.solved.composizione) return alreadySolved('La Composizione di spostamenti');
+      return openComposizione();
     case 'porta0':
       if (has('chiave_lab')) return goRoom(1);
       return needDialog('La <b>porta stagna</b> è bloccata: serve la <b>Chiave del Laboratorio</b>.', 'Risolvi il Terminale del Drone per ottenerla.');
@@ -1364,6 +1413,15 @@ function interactWith(id){
     case 'equilibrio':
       if (state.solved.equilibrio) return alreadySolved('Il Trim di equilibrio');
       return openEquilibrio();
+    case 'comp_comp':
+      if (state.solved.comp_comp) return alreadySolved('La Composizione per componenti');
+      return openCompComp();
+    case 'dot':
+      if (state.solved.dot) return alreadySolved('Il terminale del prodotto scalare');
+      return openDot();
+    case 'cross':
+      if (state.solved.cross) return alreadySolved('Il terminale del prodotto vettoriale');
+      return openCross();
     case 'porta2':
       if (has('codice_console')) return goRoom(3);
       return needDialog('La porta della <b>cabina di comando</b> è sbarrata: serve il <b>Codice di Sblocco Console</b>.', 'Si ottiene risolvendo la Calibrazione Rotta.');
@@ -2207,6 +2265,251 @@ function equilibrioVerify(){
   }
 }
 
+
+/* -------- 14) Composizione di spostamenti (punta-coda + parallelogramma, multi-step) -------- */
+let cpState = null;
+const CP_PROMPTS = [
+  'Passo 1/4 · Punta-coda: clicca/tocca il punto in cui arriva il drone dopo lo spostamento A = (2;3) da S.',
+  'Passo 2/4 · Punta-coda: ora B = (3;1) parte dalla punta di A. Clicca la nuova punta.',
+  'Passo 3/4 · Punta-coda: ora C = (1;−2) parte dalla punta di A+B. Clicca la punta finale!',
+  'Passo 4/4 · Parallelogramma: con A e B con la stessa coda in S, la somma A+B è la diagonale. Clicca quel punto.'
+];
+function openComposizione(){
+  cpState = { S:{x:1,y:1}, A:{x:2,y:3}, B:{x:3,y:1}, C:{x:1,y:-2}, step:0, cell:50, ox:40, oy:370 };
+  openModal(
+    '<h2>🛤️ Composizione di spostamenti</h2>' +
+    '<p>Il drone deve compiere tre spostamenti: <b>A = (2;3)</b>, <b>B = (3;1)</b>, <b>C = (1;−2)</b>, partendo da <b>S (1;1)</b>.</p>' +
+    '<div id="cp-prompt" class="mbody" style="min-height:2.6em;font-weight:700;color:#ffbe3d"></div>' +
+    '<div class="puz-canvas-wrap"><canvas id="cp-canvas" width="620" height="410" style="background:#06101c;cursor:pointer;touch-action:none"></canvas></div>' +
+    '<div class="feedback" id="cp-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button></div>'
+  );
+  cpPrompt();
+  setupCpCanvas();
+}
+function cpTargets(){
+  const ds = cpState; const S = ds.S;
+  const tA = { x: S.x + ds.A.x, y: S.y + ds.A.y };
+  const tB = { x: tA.x + ds.B.x, y: tA.y + ds.B.y };
+  const tC = { x: tB.x + ds.C.x, y: tB.y + ds.C.y };
+  const pB = { x: S.x + ds.B.x, y: S.y + ds.B.y };
+  return { tA: tA, tB: tB, tC: tC, pB: pB };
+}
+function cpPrompt(){
+  const el = $('#cp-prompt');
+  if (el && cpState) el.textContent = (cpState.step < CP_PROMPTS.length) ? CP_PROMPTS[cpState.step] : '✅ Spostamento totale trovato: dalla coda del primo alla punta dell\'ultimo!';
+}
+function setupCpCanvas(){
+  const cv = $('#cp-canvas'); if (!cv || !cpState) return;
+  const ds = cpState;
+  ds.g2p = function(p){ return { x: ds.ox + p.x * ds.cell, y: ds.oy - p.y * ds.cell }; };
+  ds.p2g = function(px, py){ return { x: clamp(Math.round((px - ds.ox) / ds.cell), 0, 11), y: clamp(Math.round((ds.oy - py) / ds.cell), 0, 7) }; };
+  function evPt(ev){ const r = cv.getBoundingClientRect(); const rw = r.width || cv.width, rh = r.height || cv.height; return { x: (ev.clientX - r.left) * (cv.width / rw), y: (ev.clientY - r.top) * (cv.height / rh) }; }
+  cv.addEventListener('pointerdown', function(ev){
+    if (!document.body.contains(cv)) return;
+    ev.preventDefault();
+    if (ds.step >= CP_PROMPTS.length) return;
+    const pt = evPt(ev); const g = ds.p2g(pt.x, pt.y);
+    const tg = cpTargets();
+    const target = ds.step === 0 ? tg.tA : ds.step === 1 ? tg.tB : ds.step === 2 ? tg.tC : tg.tB;
+    const fb = $('#cp-fb');
+    if (g.x === target.x && g.y === target.y){
+      ds.step++; sfx('ok');
+      if (fb){ fb.className = 'feedback good'; fb.textContent = '✅ Giusto! Punto (' + g.x + '; ' + g.y + ').'; }
+      if (ds.step >= CP_PROMPTS.length){
+        cpPrompt(); drawCpPuzzle();
+        markSolved('composizione', 200); addItem('composizione');
+        setTimeout(function(){
+          dialog('🛤️ Spostamento totale trovato!', '<p>Punta-coda: hai incatenato A, B e C. Lo spostamento totale è</p><p>$$\vec R=\vec A+\vec B+\vec C=(2+3+1;\ 3+1-2)=(6;2)$$</p><p>da S(1;1) si arriva in (7;3). Col parallelogramma su A e B (stessa coda in S), la diagonale A+B arriva in (6;5) — lo stesso punto del punta-coda!</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]);
+        }, 650);
+      } else {
+        cpPrompt(); drawCpPuzzle();
+      }
+    } else {
+      if (fb){ fb.className = 'feedback bad'; fb.textContent = ds.step === 3 ? '❌ Guarda il parallelogramma su A e B: la diagonale parte da S e arriva su A+B.' : '❌ Non è la punta giusta: parti dalla punta precedente e aggiungi lo spostamento indicato.'; }
+      addError();
+    }
+  });
+  drawCpPuzzle();
+}
+function drawCpPuzzle(){
+  const ds = cpState; const cv = $('#cp-canvas'); if (!ds || !cv) return;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#06101c'; c.fillRect(0, 0, 620, 410);
+  for (let x = 0; x <= 11; x++){
+    const p = ds.g2p({x:x, y:0});
+    c.strokeStyle = x === 0 ? '#3b6e99' : '#17324a'; c.lineWidth = x === 0 ? 2 : 1;
+    c.beginPath(); c.moveTo(p.x + 0.5, ds.g2p({x:0,y:7}).y); c.lineTo(p.x + 0.5, ds.g2p({x:0,y:0}).y); c.stroke();
+    c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace'; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(x), p.x, ds.oy + 6);
+  }
+  for (let y = 0; y <= 7; y++){
+    const p = ds.g2p({x:0, y:y});
+    c.strokeStyle = y === 0 ? '#3b6e99' : '#17324a'; c.lineWidth = y === 0 ? 2 : 1;
+    c.beginPath(); c.moveTo(ds.g2p({x:0,y:0}).x, p.y + 0.5); c.lineTo(ds.g2p({x:11,y:0}).x, p.y + 0.5); c.stroke();
+    c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(y), ds.g2p({x:0,y:0}).x - 8, p.y);
+  }
+  const tg = cpTargets();
+  const S = ds.g2p(ds.S), A = ds.g2p(tg.tA), B = ds.g2p(tg.tB), C = ds.g2p(tg.tC), PB = ds.g2p(tg.pB);
+  // punto di partenza
+  c.fillStyle = '#38f8ff'; c.fillRect(S.x - 8, S.y - 8, 16, 16);
+  c.fillStyle = '#02131e'; c.font = 'bold 13px "VT323", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('S', S.x, S.y + 1);
+  // parallelogramma (passo 4): lati S->S+B e S+B->S+A+B tratteggiati
+  if (ds.step >= 3){
+    c.save(); c.strokeStyle = 'rgba(201,166,255,.85)'; c.lineWidth = 3; c.setLineDash([8,6]);
+    c.beginPath(); c.moveTo(S.x, S.y); c.lineTo(PB.x, PB.y); c.lineTo(B.x, B.y); c.stroke(); c.setLineDash([]);
+    c.restore();
+    c.fillStyle = '#c9a6ff'; c.beginPath(); c.arc(PB.x, PB.y, 7, 0, Math.PI * 2); c.fill();
+    // diagonale evidenziata
+    c.strokeStyle = 'rgba(255,190,61,.55)'; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(S.x, S.y); c.lineTo(B.x, B.y); c.stroke();
+  }
+  // vettori posizionati
+  if (ds.step >= 1) arrow(S.x, S.y, A.x, A.y, '#38f8ff', 5, 15, c);
+  if (ds.step >= 2) arrow(A.x, A.y, B.x, B.y, '#ff5b9e', 5, 15, c);
+  if (ds.step >= 3) arrow(B.x, B.y, C.x, C.y, '#ffbe3d', 5, 15, c);
+  if (ds.step >= 3){
+    // risultante totale
+    c.save(); c.strokeStyle = 'rgba(69,255,138,.85)'; c.lineWidth = 4; c.setLineDash([10,6]);
+    arrow(S.x, S.y, C.x, C.y, 'rgba(69,255,138,.9)', 4, 14, c);
+    c.restore();
+  }
+  c.font = 'bold 17px "VT323", monospace'; c.textAlign = 'center'; c.textBaseline = 'bottom';
+  if (ds.step >= 1){ c.fillStyle = '#38f8ff'; c.fillText('A', (S.x + A.x) / 2 - 8, Math.min(S.y, A.y) - 4); }
+  if (ds.step >= 2){ c.fillStyle = '#ff5b9e'; c.fillText('B', (A.x + B.x) / 2 + 10, Math.min(A.y, B.y) - 8); }
+  if (ds.step >= 3){ c.fillStyle = '#ffbe3d'; c.fillText('C', (B.x + C.x) / 2, Math.max(B.y, C.y) + 14); }
+  c.font = '14px "VT323", monospace'; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = '#9fc2dd';
+  c.fillText('S = (1;1)', 10, 402);
+  c.textAlign = 'right';
+  c.fillText('Passo ' + Math.min(ds.step + 1, 4) + '/4', 610, 402);
+}
+
+/* -------- 15) Composizione per componenti (multi-step) -------- */
+let ccStep = 0;
+function openCompComp(){ ccStep = 0; renderCompComp(); }
+function renderCompComp(){
+  const head = '<h2>🧩 Composizione per componenti</h2>';
+  if (ccStep === 0){
+    openModal(head +
+      '<p class="muted">Passo 1 di 3</p>' +
+      '<p>Tre spinte: $\\vec A = 3\\hat i + 2\\hat j$, $\\vec B = -2\\hat i + 5\\hat j$, $\\vec C = 5\\hat i + 1\\hat j$.</p>' +
+      '<p><b>Passo 1:</b> calcola $\\vec S = \\vec A + \\vec B$ sommando le componenti omonime.</p>' +
+      '<div class="grid2">' +
+        '<div class="field"><label>S<sub>x</sub> = A<sub>x</sub> + B<sub>x</sub></label><input type="number" id="cc-x" step="any" inputmode="decimal" placeholder="?"></div>' +
+        '<div class="field"><label>S<sub>y</sub> = A<sub>y</sub> + B<sub>y</sub></label><input type="number" id="cc-y" step="any" inputmode="decimal" placeholder="?"></div>' +
+      '</div>' +
+      '<div class="feedback" id="cc-fb"></div>' +
+      '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button><button class="btn primary" onclick="ccNext()">Avanti</button></div>'
+    );
+  } else if (ccStep === 1){
+    openModal(head +
+      '<p class="muted">Passo 2 di 3</p>' +
+      '<p>Bene: $\\vec S=\\vec A+\\vec B=1\\hat i+7\\hat j$. Ora aggiungi $\\vec C=5\\hat i+1\\hat j$: calcola $\\vec R=\\vec S+\\vec C$.</p>' +
+      '<div class="grid2">' +
+        '<div class="field"><label>R<sub>x</sub> = S<sub>x</sub> + C<sub>x</sub></label><input type="number" id="cc-x" step="any" inputmode="decimal" placeholder="?"></div>' +
+        '<div class="field"><label>R<sub>y</sub> = S<sub>y</sub> + C<sub>y</sub></label><input type="number" id="cc-y" step="any" inputmode="decimal" placeholder="?"></div>' +
+      '</div>' +
+      '<div class="feedback" id="cc-fb"></div>' +
+      '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button><button class="btn primary" onclick="ccNext()">Avanti</button></div>'
+    );
+  } else {
+    openModal(head +
+      '<p class="muted">Passo 3 di 3</p>' +
+      '<p>Ottimo: $\\vec R=\\vec A+\\vec B+\\vec C=6\\hat i+8\\hat j$. Ora calcola il <b>modulo</b> del vettore risultante.</p>' +
+      '<div class="row"><div class="field" style="max-width:220px"><label>|R|</label><input type="number" id="cc-m" step="any" inputmode="decimal" placeholder="?"></div></div>' +
+      '<div class="feedback" id="cc-fb"></div>' +
+      '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button><button class="btn primary" onclick="ccNext()">Verifica</button></div>'
+    );
+  }
+}
+function ccNext(){
+  const fb = $('#cc-fb'); if (!fb || !overlayBox.contains(fb)) return;
+  if (ccStep === 0){
+    const x = parseFloat($('#cc-x').value), y = parseFloat($('#cc-y').value);
+    if (isNaN(x) || isNaN(y)){ fb.className = 'feedback bad'; fb.textContent = 'Compila entrambi i campi.'; return; }
+    if (Math.abs(x - 1) < 0.01 && Math.abs(y - 7) < 0.01){ ccStep = 1; sfx('ok'); renderCompComp(); }
+    else { fb.className = 'feedback bad'; fb.textContent = '❌ Ricontrolla: S_x = 3 + (−2), S_y = 2 + 5.'; addError(); }
+  } else if (ccStep === 1){
+    const x = parseFloat($('#cc-x').value), y = parseFloat($('#cc-y').value);
+    if (isNaN(x) || isNaN(y)){ fb.className = 'feedback bad'; fb.textContent = 'Compila entrambi i campi.'; return; }
+    if (Math.abs(x - 6) < 0.01 && Math.abs(y - 8) < 0.01){ ccStep = 2; sfx('ok'); renderCompComp(); }
+    else { fb.className = 'feedback bad'; fb.textContent = '❌ Ricontrolla: R_x = 1 + 5, R_y = 7 + 1.'; addError(); }
+  } else {
+    const m = parseFloat($('#cc-m').value);
+    if (isNaN(m)){ fb.className = 'feedback bad'; fb.textContent = 'Inserisci un numero.'; return; }
+    if (Math.abs(m - 10) < 0.01){
+      markSolved('comp_comp', 150); addItem('comp_comp'); sfx('ok');
+      dialog('🧩 Composizione per componenti completata!', '<p>Hai sommato tre vettori per componenti, un passo alla volta:</p><p>$\\vec A+\\vec B=(1;7)$ → $+\\vec C=(6;8)$ → $|\\vec R|=\\sqrt{36+64}=10$.</p><p>Con più vettori basta sommare le $x$ con le $x$ e le $y$ con le $y$: $(\\vec A+\\vec B)+\\vec C=\\vec A+(\\vec B+\\vec C)$.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]);
+    } else { fb.className = 'feedback bad'; fb.textContent = '❌ |R| = √(R_x² + R_y²) = √(36 + 64).'; addError(); }
+  }
+}
+
+/* -------- 16) Prodotto scalare -------- */
+let dotState = { angle:null };
+function openDot(){
+  dotState = { angle:null };
+  openModal(
+    '<h2>🎯 Terminale del prodotto scalare</h2>' +
+    '<p>Dati $\\vec A = 2\\hat i + 3\\hat j$ e $\\vec B = 4\\hat i - 1\\hat j$, calcola il prodotto scalare $\\vec A\\cdot\\vec B$ e stabilisci se l\'angolo tra i due vettori è acuto, retto o ottuso.</p>' +
+    '<div class="row"><div class="field" style="max-width:220px"><label>A · B</label><input type="number" id="dot-val" step="any" inputmode="decimal" placeholder="?"></div></div>' +
+    '<p style="margin-top:10px"><b>Angolo tra A e B:</b></p>' +
+    '<div class="row">' +
+      '<button class="btn small ghost" id="dot-a1" onclick="dotSetAngle(1)">Acuto</button>' +
+      '<button class="btn small ghost" id="dot-a2" onclick="dotSetAngle(2)">Retto</button>' +
+      '<button class="btn small ghost" id="dot-a3" onclick="dotSetAngle(3)">Ottuso</button>' +
+    '</div>' +
+    '<div class="feedback" id="dot-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button><button class="btn primary" onclick="dotVerify()">Verifica</button></div>'
+  );
+}
+function dotSetAngle(a){
+  dotState.angle = a;
+  for (let i = 1; i <= 3; i++){ const b = $('#dot-a' + i); if (b) b.className = 'btn small ' + (i === a ? 'ok' : 'ghost'); }
+  sfx('click');
+}
+function dotVerify(){
+  const fb = $('#dot-fb'); if (!fb || !dotState) return;
+  const val = parseFloat(($('#dot-val') || {}).value);
+  if (isNaN(val) || !dotState.angle){ fb.className = 'feedback bad'; fb.textContent = 'Inserisci il prodotto scalare e scegli l\'angolo.'; return; }
+  if (Math.abs(val - 5) < 0.01 && dotState.angle === 1){
+    fb.className = 'feedback good'; fb.textContent = '✅ Esatto! A·B = 2·4 + 3·(−1) = 8 − 3 = 5 > 0 → angolo acuto.';
+    markSolved('dot', 150); addItem('prodotto_scalare'); sfx('ok');
+    setTimeout(function(){ dialog('🎯 Prodotto scalare ottenuto!', '<p>$\\vec A\\cdot\\vec B = A_xB_x+A_yB_y = 2\\cdot4+3\\cdot(-1)=5$.</p><p>Il prodotto scalare è un <b>numero</b>: se è positivo l\'angolo è acuto, se è nullo è retto, se è negativo è ottuso.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
+  } else {
+    fb.className = 'feedback bad'; fb.textContent = '❌ Ricontrolla: A·B = 2·4 + 3·(−1) = 5. Cosa dice il segno (>0, =0, <0) sull\'angolo?';
+    addError();
+  }
+}
+
+/* -------- 17) Prodotto vettoriale -------- */
+function openCross(){
+  openModal(
+    '<h2>🌀 Terminale del prodotto vettoriale</h2>' +
+    '<p>Dati $\\vec A = 2\\hat i + 1\\hat j + 0\\hat k$ e $\\vec B = 0\\hat i + 1\\hat j + 3\\hat k$, calcola $\\vec C = \\vec A\\times\\vec B$ e il suo modulo.</p>' +
+    '<p class="muted">$\\vec C = (A_yB_z-A_zB_y;\\ A_zB_x-A_xB_z;\\ A_xB_y-A_yB_x)$</p>' +
+    '<div class="grid3">' +
+      '<div class="field"><label>C<sub>x</sub></label><input type="number" id="cr-x" step="any" inputmode="decimal" placeholder="?"></div>' +
+      '<div class="field"><label>C<sub>y</sub></label><input type="number" id="cr-y" step="any" inputmode="decimal" placeholder="?"></div>' +
+      '<div class="field"><label>C<sub>z</sub></label><input type="number" id="cr-z" step="any" inputmode="decimal" placeholder="?"></div>' +
+    '</div>' +
+    '<div class="row mt8" style="max-width:240px"><div class="field"><label>Modulo |C|</label><input type="number" id="cr-m" step="any" inputmode="decimal" placeholder="?"></div></div>' +
+    '<div class="feedback" id="cr-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button><button class="btn primary" onclick="crossVerify()">Verifica</button></div>'
+  );
+}
+function crossVerify(){
+  const fb = $('#cr-fb'); if (!fb) return;
+  const x = parseFloat($('#cr-x').value), y = parseFloat($('#cr-y').value), z = parseFloat($('#cr-z').value), m = parseFloat($('#cr-m').value);
+  if ([x, y, z, m].some(function(v){ return isNaN(v); })){ fb.className = 'feedback bad'; fb.textContent = 'Compila tutti e quattro i campi.'; return; }
+  if (Math.abs(x - 3) < 0.01 && Math.abs(y + 6) < 0.01 && Math.abs(z - 2) < 0.01 && Math.abs(m - 7) < 0.01){
+    fb.className = 'feedback good'; fb.textContent = '✅ Esatto! A×B = (3; −6; 2), modulo 7.';
+    markSolved('cross', 150); addItem('prodotto_vettoriale'); sfx('ok');
+    setTimeout(function(){ dialog('🌀 Prodotto vettoriale ottenuto!', '<p>$\\vec A\\times\\vec B=(3;-6;2)$, perpendicolare ad $\\vec A$ e a $\\vec B$ (prova: $(3;-6;2)\\cdot(2;1;0)=0$ e $(3;-6;2)\\cdot(0;1;3)=0$).</p><p>Modulo: $\\sqrt{9+36+4}=\\sqrt{49}=7$; il verso è dato dalla regola della mano destra.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
+  } else {
+    fb.className = 'feedback bad'; fb.textContent = '❌ Ricontrolla: C_x = A_yB_z − A_zB_y = 1·3 − 0·1 = 3; poi |C| = √(C_x² + C_y² + C_z²).';
+    addError();
+  }
+}
+
 /* =========================================================================
    CONSOLE FINALE, ESPLOSIONE, ATTERRAGGIO, VITTORIA
    ========================================================================= */
@@ -2290,7 +2593,11 @@ function showVictory(){
     ['Bussola del quadrante (bonus)', state.solved.quadrante],
     ['Sottrazione vettoriale (bonus)', state.solved.sottrazione],
     ['Pitagora spaziale (bonus)', state.solved.modulo],
-    ['Trim di equilibrio (bonus)', state.solved.equilibrio]
+    ['Trim di equilibrio (bonus)', state.solved.equilibrio],
+    ['Composizione di spostamenti', state.solved.composizione],
+    ['Composizione per componenti', state.solved.comp_comp],
+    ['Prodotto scalare', state.solved.dot],
+    ['Prodotto vettoriale', state.solved.cross]
   ];
   openModal(
     '<div class="title-big">🏆 MISSIONE COMPIUTA!</div>' +
