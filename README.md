@@ -34,8 +34,8 @@ Sei un astronauta di ritorno verso la Terra dopo una missione tra le stelle. All
 6. **Composizione di spostamenti** (somma di 3 vettori a più step: punta-coda + parallelogramma)
 
 **Stanza 2 · Laboratorio — componenti cartesiane**
-1. Terminale orizzontale ($v_x=v\cos\theta$)
-2. Terminale verticale ($v_y=v\sin\theta$)
+1. Terminale orizzontale: scegli il valore di $v_x$ tra opzioni numeriche (senza suggerire la funzione; la tangente è un distrattore)
+2. Terminale verticale: scegli il valore di $v_y$ tra opzioni numeriche (con distrattore tangente)
 3. Pitagora spaziale (3 moduli a raffica)
 4. Bussola del quadrante (modulo + segno delle componenti)
 5. Cassetto di sicurezza ($|v|=\sqrt{v_x^2+v_y^2}$ + crafting $v_x+v_y$)
@@ -50,6 +50,13 @@ Sei un astronauta di ritorno verso la Terra dopo una missione tra le stelle. All
 6. Trim di equilibrio ($\vec A+\vec B+\vec C=\vec 0$)
 
 **Finale — Console di Comando** in prima persona: imposta $R_x$, $R_y$ e $|R|$ e avvia il rientro!
+
+## Curiosità sparse nelle stanze
+Avvicinandoti a 15 piccoli «datapad» viola (già letti = ✓) si aprono schede di cultura scientifica:
+- grandezze fondamentali e derivate (con la **densità**), unità di misura SI, ordine di grandezza e notazione scientifica;
+- errore massimo / semidispersione, incertezza relativa e percentuale, cifre significative e arrotondamento;
+- **Galileo Galilei**, *Il Saggiatore* (1623), *Dialogo sopra i due massimi sistemi del mondo* (1632), la caduta dei gravi;
+- «Lo sapevi?»: perché il cielo è blu, Newton nacque due volte (calendario giuliano/gregoriano), calendario gregoriano, quanto è piccolo un atomo.
 
 ## Caratteristiche
 

@@ -311,7 +311,7 @@ function sfx(name){
 /* ------------------------------ STATE ------------------------------ */
 const SAVE_KEY = 'operation_vector_save_v1';
 function freshState(){
-  return { started:false, room:0, px:480, py:350, inv:[], solved:{}, errors:0, helps:0, score:0, finished:false, t0:nowMs(), muted:false };
+  return { started:false, room:0, px:480, py:350, inv:[], solved:{}, seenCurios:[], errors:0, helps:0, score:0, finished:false, t0:nowMs(), muted:false };
 }
 let state = freshState();
 function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch(e){} }
@@ -459,8 +459,8 @@ const HINTS = {
   pannello: { l1:'Scalare = solo un numero. Vettore = numero + direzione + verso. Chiediti: «mi serve sapere dove punta?» Attenzione alle insidiose: energia e potenza sono SCALARI; quantità di moto e campo elettrico sono VETTORI.', l2:'Vettori: forza, velocità, accelerazione, spostamento, quantità di moto, campo elettrico. Scalari: temperatura, massa, tempo, energia, potenza, pressione.' },
   drone: { l1:'Metodo punta-coda: la coda di B sta sulla punta di A; il vettore risultante R va da S alla punta di B e deve finire su G. A e B li scegli tu: conta solo che A + B sia lo spostamento totale!', l2:'Lo spostamento totale è G − S = (5;4) − (0;0) = (5;4). Scegli due vettori interi con somma (5;4): per esempio A=(2;3) e B=(3;1), oppure A=(5;0) e B=(0;4), ecc.' },
   porta0: { l1:'La porta stagna non si apre senza una chiave… prova a risolvere il terminale del drone.', l2:'Il terminale del drone è il pannello rotondo più a destra nella stanza.' },
-  terminale_x: { l1:'La componente orizzontale è quella «adiacente» all\'angolo θ: quale funzione goniometrica usa il lato adiacente?', l2:'$v_x = v\\cos\\theta = 10\\cos 30^\\circ = 5\\sqrt3\\approx 8{,}66$. Il seno darebbe la componente verticale!' },
-  terminale_y: { l1:'La componente verticale è quella «opposta» all\'angolo θ: quale funzione goniometrica usa il cateto opposto?', l2:'$v_y = v\\sin\\theta = 10\\sin 30^\\circ = 5$. Attenzione a non scambiarla con $v_x$.' },
+  terminale_x: { l1:'La componente orizzontale è quella «adiacente» all\'angolo θ: quale funzione goniometrica usa il lato adiacente?', l2:'$v_x = v\\cos\\theta = 10\\cos 30^\\circ = 5\\sqrt3\\approx 8{,}66$. Il seno darebbe la componente verticale (5); la tangente dà $v\\tan\\theta\\approx 5{,}77$ e non è una componente!' },
+  terminale_y: { l1:'La componente verticale è quella «opposta» all\'angolo θ: quale funzione goniometrica usa il cateto opposto?', l2:'$v_y = v\\sin\\theta = 10\\sin 30^\\circ = 5$. Attenzione a non scambiarla con $v_x\\approx 8{,}66$ né con $v\\tan\\theta\\approx 5{,}77$!' },
   cassetto: { l1:'Il modulo di un vettore è la sua lunghezza: si calcola con Pitagora dalle componenti.', l2:'$v=\\sqrt{v_x^2+v_y^2}=\\sqrt{8{,}66^2+5^2}=\\sqrt{75+25}=\\sqrt{100}=10$. (Prima combina $v_x$ e $v_y$ nello zaino!)' },
   porta1: { l1:'Per aprire il passaggio all\'Hangar serve il Pass: lo trovi nel cassetto di sicurezza.', l2:'Apri il cassetto con il vettore scomposto e inserisci il modulo 10.' },
   versori: { l1:'I versori î e ĵ indicano le direzioni degli assi: il coefficiente di î è la componente x, quello di ĵ è la componente y.', l2:'$v_x=3$ e $v_y=-2$ si scrivono $3\\hat i - 2\\hat j$ (il segno segue la componente!).' },
@@ -908,6 +908,114 @@ const ROOMS = [
   { id:'console', name:'Console di Comando', objects:[] }
 ];
 
+/* =========================================================================
+   CURIOSITÀ: piccoli dettagli da leggere avvicinandosi (non servono per risolvere)
+   ========================================================================= */
+const CURIOS = {
+  cur_fondamentali: { icon:'📏', title:'Grandezze fondamentali e derivate', html: String.raw`
+<p>Nel <b>Sistema Internazionale (SI)</b> le grandezze <b>fondamentali</b> sono 7: lunghezza (metro, m), massa (chilogrammo, kg), tempo (secondo, s), intensità di corrente elettrica (ampere, A), temperatura termodinamica (kelvin, K), quantità di sostanza (mole, mol) e intensità luminosa (candela, cd).</p>
+<p>Tutte le altre sono <b>derivate</b>, cioè si ricavano da queste con formule: velocità (m/s), accelerazione (m/s²), forza (newton, N = kg·m/s²), energia e lavoro (joule, J = N·m), potenza (watt, W = J/s), pressione (pascal, Pa = N/m²), densità (kg/m³).</p>
+`},
+  cur_densita: { icon:'⚗️', title:'La densità: una grandezza derivata', html: String.raw`
+<p>La <b>densità</b> è il rapporto tra massa e volume: $\rho = \dfrac{m}{V}$ (si legge <i>rhò</i>). Unità SI: kg/m³; spesso si usa g/cm³.</p>
+<p><b>Esempio:</b> 1 litro d'acqua (1 dm³ = 1000 cm³) ha massa 1 kg → $\rho = 1\,000\,\text{kg/m}^3 = 1\,\text{g/cm}^3$. Il ferro ha densità circa $7{,}9\,\text{g/cm}^3$, l'aria circa $1{,}2\,\text{kg/m}^3$.</p>
+<p>Perché il ghiaccio galleggia? La sua densità ($0{,}917\,\text{g/cm}^3$) è minore di quella dell'acqua liquida!</p>
+`},
+  cur_unita: { icon:'📐', title:'Unità di misura e Sistema Internazionale', html: String.raw`
+<p>Il <b>SI</b> fissa le unità di misura fondamentali (m, kg, s, A, K, mol, cd) e i prefissi: kilo (10³), etto (10²), deca (10), deci (10⁻¹), centi (10⁻²), milli (10⁻³), micro (10⁻⁶), nano (10⁻⁹).</p>
+<p><b>Conversioni:</b> $1\,\text{km} = 1000\,\text{m}$, $1\,\text{ms} = 0{,}001\,\text{s}$, $1\,\text{mmHg} \approx 133\,\text{Pa}$.</p>
+<p><b>Esempio:</b> 72 km/h = 72 000 m / 3600 s = 20 m/s (si divide per 3,6!).</p>
+`},
+  cur_notazione: { icon:'🔭', title:'Ordine di grandezza e notazione scientifica', html: String.raw`
+<p>La <b>notazione scientifica</b> scrive i numeri come $a\times 10^n$ con $1\le a < 10$: esempio $3{,}0\times 10^8\,\text{m/s}$ (velocità della luce).</p>
+<p>L'<b>ordine di grandezza</b> è la potenza di 10 più vicina: diametro della Terra $1{,}27\times 10^7\,\text{m}$ → ordine di grandezza $10^7\,\text{m}$; diametro di un atomo $\sim 10^{-10}\,\text{m}$; un granello di sabbia $\sim 2\times10^{-4}\,\text{m}$.</p>
+<p>Servono per confrontare grandezze enormi o piccolissime senza contare troppi zeri!</p>
+`},
+  cur_cieloblu: { icon:'❓', title:'Lo sapevi? Perché il cielo è blu', html: String.raw`
+<p>La luce del Sole è bianca, cioè un mix di tutti i colori. Le molecole d'aria diffondono la luce in ogni direzione, ma <b>molto più intensamente</b> le lunghezze d'onda corte (il blu) che quelle lunghe (il rosso): è lo <b>scattering di Rayleigh</b> (intensità $\propto 1/\lambda^4$).</p>
+<p>Per questo il cielo ci appare blu, mentre al tramonto — quando la luce attraversa più aria — il blu viene disperso lungo il cammino e restano i toni rossi e arancioni.</p>
+`},
+  cur_semidisp: { icon:'📊', title:'Errore massimo e semidispersione', html: String.raw`
+<p>Quando ripeti più volte la stessa misura, il risultato si scrive come <b>media ± errore</b>. Se fai poche misure, l'errore si stima con la <b>semidispersione</b>:</p>
+<p>$$\Delta x = \frac{x_{\max}-x_{\min}}{2}$$</p>
+<p><b>Esempio:</b> misure di una lunghezza: 2,5 cm, 2,6 cm, 2,4 cm. Media = (2,5+2,6+2,4)/3 = 2,50 cm; semidispersione = (2,6−2,4)/2 = 0,10 cm → si scrive $(2{,}50\pm0{,}10)\,\text{cm}$.</p>
+`},
+  cur_incertezza: { icon:'🎯', title:'Incertezza relativa e percentuale', html: String.raw`
+<p>L'<b>incertezza relativa</b> confronta l'errore con il valore misurato:</p>
+<p>$$\varepsilon_r = \frac{\Delta x}{x} \qquad\qquad \varepsilon_{\%} = \frac{\Delta x}{x}\cdot 100$$</p>
+<p><b>Esempio:</b> $(2{,}50\pm0{,}10)\,\text{cm}$ → $\varepsilon_r = 0{,}10/2{,}50 = 0{,}04$ → $\varepsilon_{\%} = 4\%$.</p>
+<p>Più l'incertezza relativa è piccola, più la misura è <b>precisa</b>. Un errore di 1 cm su 1 km è trascurabile (0,001%), su 10 cm è enorme (10%)!</p>
+`},
+  cur_cifre: { icon:'🔢', title:'Cifre significative e arrotondamento', html: String.raw`
+<p>Le <b>cifre significative</b> dicono la precisione reale di una misura: 2,50 ha 3 cifre significative (lo zero finale conta!), 0,0032 ne ha 2, 1200 può averne 2 o 4 a seconda di come è scritto.</p>
+<p>Nell'arrotondare: se la prima cifra eliminata è 5 o più si arrotonda per eccesso (2,36 → 2,4); se è minore di 5 si tronca (2,34 → 2,3).</p>
+<p>Regola d'oro: il risultato non può avere più cifre significative della misura meno precisa!</p>
+`},
+  cur_calendario: { icon:'📅', title:'Lo sapevi? Calendario giuliano e gregoriano', html: String.raw`
+<p>Il <b>calendario giuliano</b> fu introdotto da Giulio Cesare nel 45 a.C.: un anno bisestile ogni 4 anni. Ma l'anno solare è un po' più corto, così in 1500 anni il calendario si era spostato di circa 10 giorni.</p>
+<p>Nel <b>1582</b> papa Gregorio XIII riformò il calendario (bolla <i>Inter gravissimas</i>): dopo il 4 ottobre si passò direttamente al <b>15 ottobre 1582</b> (10 giorni «saltati»). Nuova regola per i bisestili: divisibili per 4, tranne i secoli non divisibili per 400 (1700, 1800, 1900 non bisestili; 2000 sì).</p>
+`},
+  cur_newton: { icon:'🍎', title:'Lo sapevi? Newton è nato due volte', html: String.raw`
+<p>Isaac Newton nacque il <b>25 dicembre 1642</b> secondo il <b>calendario giuliano</b> (quello in uso in Inghilterra), che corrisponde al <b>4 gennaio 1643</b> del <b>calendario gregoriano</b> usato in Italia.</p>
+<p>Per questo su molti libri trovi «Newton nacque lo stesso anno in cui morì Galileo» (1642, calendario giuliano: Galileo morì l'8 gennaio 1642 gregoriano = 29 dicembre 1641 giuliano!).</p>
+`},
+  cur_galileo: { icon:'🔭', title:'Galileo Galilei (1564–1642)', html: String.raw`
+<p><b>Galileo Galilei</b> nasce a Pisa il 15 febbraio 1564 e muore ad Arcetri (Firenze) l'8 gennaio 1642.</p>
+<ul>
+<li>1609: costruisce il <b>cannocchiale</b> e lo punta al cielo.</li>
+<li>1610: pubblica il <i>Sidereus Nuncius</i>: scopre le <b>lune di Giove</b>, le fasi di Venere e le montagne della Luna.</li>
+<li>Sostiene il modello <b>eliocentrico</b> di Copernico e il metodo <b>sperimentale</b>: osservare, misurare, sperimentare.</li>
+<li>1633: processo e <b>abiura</b>; la leggenda gli attribuisce il sussurro «Eppur si muove».</li>
+</ul>
+`},
+  cur_saggiatore: { icon:'⚖️', title:'Il Saggiatore (1623)', html: String.raw`
+<p>Il <b>Saggiatore</b> è la risposta di Galileo al gesuita Orazio Grassi, che aveva spiegato le comete del 1618 con la teoria aristotelica. Il titolo richiama la <b>bilancia di precisione</b> («saggiatore») usata dagli orafi: Galileo pesa con rigore le argomentazioni dell'avversario.</p>
+<p>Contiene la frase più famosa sulla matematica:</p>
+<p><i>«La filosofia [la natura] è scritta in questo grandissimo libro che continuamente ci sta aperto innanzi agli occhi… ed è scritto in lingua matematica, e i caratteri son triangoli, cerchi ed altre figure geometriche»</i>.</p>
+`},
+  cur_dialogo: { icon:'📖', title:'Dialogo sopra i due massimi sistemi del mondo (1632)', html: String.raw`
+<p>Pubblicato a Firenze nel <b>1632</b>, mette a confronto il sistema <b>copernicano</b> (eliocentrico) e quello <b>tolemaico</b> (geocentrico) in un dialogo tra tre personaggi: <b>Salviati</b> (portavoce di Galileo), <b>Sagredo</b> (l'acuto interlocutore) e <b>Simplicio</b> (difensore di Aristotele).</p>
+<p>Il libro ebbe grande successo ma portò Galileo davanti al Sant'Uffizio: nel 1633 fu condannato e costretto all'abiura.</p>
+`},
+  cur_caduta: { icon:'🪨', title:'Galileo e la caduta dei gravi', html: String.raw`
+<p>Secondo la leggenda Galileo lasciò cadere dalla <b>Torre di Pisa</b> oggetti di massa diversa; in realtà studiò la caduta con il <b>piano inclinato</b>, rallentando il moto per misurarlo con la clessidra ad acqua.</p>
+<p>Scoprì che, trascurando l'aria, tutti i corpi cadono con la stessa accelerazione $g \approx 9{,}81\,\text{m/s}^2$: dopo un tempo $t$, $v=gt$ e $s=\frac12 g t^2$. La massa non conta!</p>
+<p>La conferma moderna: sulla Luna (senza aria) un martello e una piuma cadono insieme.</p>
+`},
+  cur_atomo: { icon:'🔬', title:'Quanto è piccolo un atomo? Ordini di grandezza', html: String.raw`
+<p>Un atomo ha un diametro di circa $10^{-10}\,\text{m}$ = 0,1 nanometri, mentre il suo nucleo è circa $10^{-15}\,\text{m}$: <b>100 000 volte più piccolo</b>!</p>
+<p>Se un atomo fosse grande come un campo di calcio (100 m), il nucleo sarebbe un pisello al centro del campo… e il resto sarebbe vuoto!</p>
+<p>Una mole ($6{,}022\times10^{23}$ particelle) ha una massa pari al peso atomico in grammi: 18 g d'acqua contengono circa $6\times10^{23}$ molecole.</p>
+`}
+};
+ROOMS[0].curios = [
+  { id:'cur_fondamentali', label:'Curiosità: grandezze fondamentali e derivate', x:390, y:310 },
+  { id:'cur_densita', label:'Curiosità: la densità', x:120, y:330 },
+  { id:'cur_unita', label:'Curiosità: unità di misura e SI', x:790, y:320 },
+  { id:'cur_notazione', label:'Curiosità: notazione scientifica', x:620, y:300 },
+  { id:'cur_cieloblu', label:'Lo sapevi? Perché il cielo è blu', x:330, y:95 }
+];
+ROOMS[1].curios = [
+  { id:'cur_semidisp', label:'Curiosità: errore massimo e semidispersione', x:480, y:95 },
+  { id:'cur_incertezza', label:'Curiosità: incertezza relativa e %', x:330, y:300 },
+  { id:'cur_cifre', label:'Curiosità: cifre significative', x:520, y:320 },
+  { id:'cur_calendario', label:'Lo sapevi? Calendario giuliano e gregoriano', x:300, y:525 },
+  { id:'cur_newton', label:'Lo sapevi? Newton è nato due volte', x:600, y:120 }
+];
+ROOMS[2].curios = [
+  { id:'cur_galileo', label:'Curiosità: Galileo Galilei', x:330, y:95 },
+  { id:'cur_saggiatore', label:'Curiosità: Il Saggiatore', x:640, y:95 },
+  { id:'cur_dialogo', label:'Curiosità: Dialogo sui massimi sistemi', x:790, y:310 },
+  { id:'cur_caduta', label:'Curiosità: caduta dei gravi', x:480, y:135 },
+  { id:'cur_atomo', label:'Lo sapevi? Quanto è piccolo un atomo', x:200, y:525 }
+];
+ROOMS.forEach(function(r){
+  (r.curios || []).forEach(function(cu){
+    cu.kind = 'curiosita'; cu.w = 40; cu.h = 48; cu.r = 88;
+    r.objects.push(cu);
+  });
+});
+
 let keys = { up:false, down:false, left:false, right:false };
 let playerTarget = null;
 let pendingObjId = null;
@@ -1152,6 +1260,26 @@ function drawObjects(roomIdx, t){
       CTX_check(o);
     }
   });
+  drawCurios(roomIdx, t);
+}
+function drawCurios(roomIdx, t){
+  const room = ROOMS[roomIdx];
+  if (!room || !room.curios) return;
+  const seenList = state.seenCurios || [];
+  room.curios.forEach(function(cu){
+    const x = cu.x, y = cu.y;
+    const seen = seenList.includes(cu.id);
+    if (!seen){
+      const g = 0.22 + 0.13 * Math.sin(t * 3 + x);
+      ctx.fillStyle = 'rgba(179,136,255,' + g.toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(x, y, 32, 0, Math.PI * 2); ctx.fill();
+    }
+    R(x - 17, y - 20, 34, 40, seen ? '#2b3b52' : '#4b2a7a');
+    R(x - 12, y - 15, 24, 25, seen ? '#16202e' : '#b388ff');
+    TXT(seen ? '✓' : '?', x, y - 2, 22, seen ? '#7c93ad' : '#1a0b2e', 'center');
+    R(x - 17, y + 14, 34, 6, seen ? '#1a2636' : '#6a3aa8');
+    R(x + 9, y - 27, 3, 9, seen ? '#51657c' : '#ffbe3d');
+  });
 }
 function CTX_check(o){ TXT('✓', o.x + o.w/2 + 6, o.y - o.h/2 - 6, 26, '#45ff8a', 'center'); }
 
@@ -1375,7 +1503,20 @@ function tryInteract(){
 function needDialog(html, hint){
   dialog('🔒 Bloccato', '<p>' + html + '</p>' + (hint ? '<p class="muted">💡 ' + hint + '</p>' : ''), [{label:'Chiudi', cls:'ghost', fn:'closeModal()'}]);
 }
+function openCuriosity(id){
+  const c = CURIOS[id]; if (!c) return;
+  if (!Array.isArray(state.seenCurios)) state.seenCurios = [];
+  const isNew = !state.seenCurios.includes(id);
+  if (isNew){ state.seenCurios.push(id); addScore(5); save(); updateHUD(); }
+  openModal(
+    '<h2>' + c.icon + ' ' + c.title + '</h2>' +
+    '<div class="mbody">' + c.html + '</div>' +
+    '<div class="mfoot"><button class="btn primary" onclick="closeModal()">Chiudi</button></div>'
+  );
+  sfx(isNew ? 'pick' : 'click');
+}
 function interactWith(id){
+  if (typeof id === 'string' && id.indexOf('cur_') === 0) return openCuriosity(id);
   switch(id){
     case 'pannello':
       if (state.solved.pannello) return alreadySolved('Il Pannello di smistamento');
@@ -1503,6 +1644,9 @@ function updatePlayer(dt){
   } else playerMoving = false;
   const near = findNear();
   nearObjId = near ? near.id : null;
+  if (near && near.kind === 'curiosita' && !(state.seenCurios || []).includes(near.id)){
+    openCuriosity(near.id);
+  }
 }
 let autoSaveT = 1.5;
 function update(dt, t){
@@ -1786,51 +1930,67 @@ function droneVerify(){
 }
 
 /* -------- 3-4) Terminali componenti x / y -------- */
+let txOptions = [];
 function openTerminaleX(){
+  txOptions = shuffleArr([
+    { html:'$5$', ok:false, why:'❌ 5 è la componente <b>verticale</b>: viene dalla funzione <b>seno</b>, non dal coseno! Per l\'asse x serve il cateto adiacente all\'angolo.' },
+    { html:'$5\\sqrt{3} \\approx 8{,}66$', ok:true },
+    { html:'$\\dfrac{10}{\\sqrt{3}} \\approx 5{,}77$', ok:false, why:'❌ 5,77 viene dalla <b>tangente</b> ($v\\tan\\theta$): la tangente è il rapporto tra i due cateti, non dà una componente!' }
+  ]);
   openModal(
     '<h2>📈 Terminale Orizzontale — asse x</h2>' +
     '<p>Un vettore velocità ha modulo $v = 10$ e forma un angolo $\\theta = 30^\\circ$ con l\'asse $x$.</p>' +
-    '<p>Quale formula usi per calcolare la componente <b>orizzontale</b> $v_x$?</p>' +
-    '<button class="opt-btn" onclick="txChoose(0)">$v_x = v\\sin\\theta = 10\\sin 30^\\circ = 5$</button>' +
-    '<button class="opt-btn" onclick="txChoose(1)">$v_x = v\\cos\\theta = 10\\cos 30^\\circ = 5\\sqrt3 \\approx 8{,}66$</button>' +
+    '<p>Quale delle seguenti è la componente <b>orizzontale</b> $v_x$?</p>' +
+    txOptions.map(function(o, i){ return '<button class="opt-btn" onclick="txChoose(' + i + ')">$v_x = ' + o.html + '$</button>'; }).join('') +
     '<div class="feedback" id="tx-fb"></div>' +
     '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button></div>'
   );
 }
 function txChoose(i){
-  const fb = $('#tx-fb'); if (!fb) return;
-  if (i === 1){
-    fb.className = 'feedback good'; fb.textContent = '✅ Esatto! La componente orizzontale usa il coseno: v_x = v cos θ ≈ 8,66.';
+  const fb = $('#tx-fb'); const o = txOptions[i];
+  if (!fb || !o) return;
+  if (o.ok){
+    fb.className = 'feedback good';
+    fb.innerHTML = '✅ Esatto! La componente orizzontale vale $v_x = v\\cos\\theta = 10\\cos 30^\\circ = 5\\sqrt3 \\approx 8{,}66$.';
+    typeset(fb);
     markSolved('terminale_x', 100); addItem('comp_vx'); sfx('ok');
     setTimeout(function(){
-      dialog('➡️ Componente vₓ ottenuta!', '<p>Hai aggiunto <b>Componente vₓ</b> allo zaino.</p><p>$v_x = v\\cos\\theta$: il cateto <i>adiacente</i> all\'angolo si trova con il coseno. Il seno, invece, dà la componente verticale.</p>', [{ label:'Continua', cls:'primary', fn:'closeModal()' }]);
+      dialog('➡️ Componente vₓ ottenuta!', '<p>Hai aggiunto <b>Componente vₓ</b> allo zaino.</p><p>$v_x = v\\cos\\theta$: il cateto <i>adiacente</i> all\'angolo si trova con il coseno. Il seno, invece, dà la componente verticale; la tangente dà il rapporto tra i cateti ($v\\tan\\theta$ non è una componente).</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]);
     }, 650);
   } else {
-    fb.className = 'feedback bad'; fb.textContent = '❌ No! Il seno ti dà la proiezione sull\'asse y (verticale), non su x. Riprova!';
+    fb.className = 'feedback bad'; fb.innerHTML = o.why; typeset(fb);
     addError();
   }
 }
+let tyOptions = [];
 function openTerminaleY(){
+  tyOptions = shuffleArr([
+    { html:'$5\\sqrt{3} \\approx 8{,}66$', ok:false, why:'❌ 8,66 è la componente <b>orizzontale</b> (col coseno), non quella verticale!' },
+    { html:'$5$', ok:true },
+    { html:'$\\dfrac{10}{\\sqrt{3}} \\approx 5{,}77$', ok:false, why:'❌ 5,77 viene dalla <b>tangente</b> ($v\\tan\\theta$): la tangente è il rapporto tra i cateti, non dà una componente!' }
+  ]);
   openModal(
     '<h2>📉 Terminale Verticale — asse y</h2>' +
     '<p>Stesso vettore: modulo $v = 10$, angolo $\\theta = 30^\\circ$ con l\'asse $x$.</p>' +
-    '<p>Quale formula usi per calcolare la componente <b>verticale</b> $v_y$?</p>' +
-    '<button class="opt-btn" onclick="tyChoose(0)">$v_y = v\\sin\\theta = 10\\sin 30^\\circ = 5$</button>' +
-    '<button class="opt-btn" onclick="tyChoose(1)">$v_y = v\\cos\\theta = 10\\cos 30^\\circ = 5\\sqrt3 \\approx 8{,}66$</button>' +
+    '<p>Quale delle seguenti è la componente <b>verticale</b> $v_y$?</p>' +
+    tyOptions.map(function(o, i){ return '<button class="opt-btn" onclick="tyChoose(' + i + ')">$v_y = ' + o.html + '$</button>'; }).join('') +
     '<div class="feedback" id="ty-fb"></div>' +
     '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button></div>'
   );
 }
 function tyChoose(i){
-  const fb = $('#ty-fb'); if (!fb) return;
-  if (i === 0){
-    fb.className = 'feedback good'; fb.textContent = '✅ Esatto! La componente verticale usa il seno: v_y = v sin θ = 5.';
+  const fb = $('#ty-fb'); const o = tyOptions[i];
+  if (!fb || !o) return;
+  if (o.ok){
+    fb.className = 'feedback good';
+    fb.innerHTML = '✅ Esatto! La componente verticale vale $v_y = v\\sin\\theta = 10\\sin 30^\\circ = 5$.';
+    typeset(fb);
     markSolved('terminale_y', 100); addItem('comp_vy'); sfx('ok');
     setTimeout(function(){
-      dialog('⬆️ Componente v_y ottenuta!', '<p>Hai aggiunto <b>Componente v_y</b> allo zaino.</p><p>$v_y = v\\sin\\theta$: il cateto <i>opposto</i> all\'angolo si trova con il seno.</p><p>Ora hai entrambe le componenti: prova a combinarle nello zaino!</p>', [{ label:'Continua', cls:'primary', fn:'closeModal()' }]);
+      dialog('⬆️ Componente v_y ottenuta!', '<p>Hai aggiunto <b>Componente v_y</b> allo zaino.</p><p>$v_y = v\\sin\\theta$: il cateto <i>opposto</i> all\'angolo si trova con il seno. La tangente, invece, mette in rapporto i due cateti e non dà una componente.</p><p>Ora hai entrambe le componenti: prova a combinarle nello zaino!</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]);
     }, 650);
   } else {
-    fb.className = 'feedback bad'; fb.textContent = '❌ No! Il coseno ti dà la proiezione sull\'asse x (orizzontale). Riprova!';
+    fb.className = 'feedback bad'; fb.innerHTML = o.why; typeset(fb);
     addError();
   }
 }
