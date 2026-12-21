@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operation Vector — Rientro sulla Terra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#04060e; --panel:#0b1626; --panel2:#10243a; --line:#2c6e9b;
+    --cyan:#38f8ff; --green:#45ff8a; --amber:#ffbe3d; --red:#ff3b5c;
+    --purple:#b388ff; --text:#e7f6ff; --muted:#8fb3cc;
+    --pix:'Press Start 2P', monospace; --term:'VT323', monospace; --body:'Nunito', sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background: radial-gradient(circle at 50% 0%, #0a1a30 0%, #04060e 55%, #020308 100%);
+    color:var(--text); font-family:var(--body); min-height:100vh;
+    padding:10px; overflow-x:hidden;
+  }
+  .hidden{display:none!important}
+  #app{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+  /* ---------- HUD ---------- */
+  #hud{
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+    background:linear-gradient(180deg,#0d1f33,#081324);
+    border:2px solid #234a6b;border-radius:12px;padding:8px 12px;
+    box-shadow:0 0 0 2px #06101c, 0 6px 20px rgba(0,0,0,.5);
+  }
+  .hud-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo{font-size:1.6rem}
+  #hud-title{font-family:var(--pix);font-size:11px;letter-spacing:.5px;color:var(--cyan);text-shadow:0 0 8px rgba(56,248,255,.5)}
+  #hud-room{font-family:var(--term);font-size:20px;color:var(--amber);line-height:1}
+  .hud-stats{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{font-family:var(--term);font-size:19px;background:#06101c;border:1px solid #234a6b;border-radius:999px;padding:2px 10px;color:var(--green)}
+  .pill.err{color:var(--red)}
+  .hud-btns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .hbtn{
+    font-family:var(--body);font-weight:800;font-size:.78rem;color:var(--text);
+    background:#12314b;border:2px solid #2c6e9b;border-radius:10px;padding:6px 9px;
+    cursor:pointer;display:flex;align-items:center;gap:5px;transition:transform .1s ease,background .15s ease;
+  }
+  .hbtn:hover{background:#194a70;transform:translateY(-1px)}
+  .hbtn .ic{font-size:1.05rem}
+  .hbtn.pulse{animation:pulsePhone 1.1s infinite}
+  @keyframes pulsePhone{0%,100%{box-shadow:0 0 0 0 rgba(255,190,61,.7)}50%{box-shadow:0 0 0 7px rgba(255,190,61,0)}}
+  /* ---------- STAGE ---------- */
+  #stage{position:relative;background:#02040a;border:4px solid #1d3f5e;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #06101c, 0 10px 40px rgba(0,0,0,.65)}
+  #game{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;background:#02040a}
+  #scanlines{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, rgba(0,0,0,0) 1px 3px);mix-blend-mode:multiply}
+  #vignette{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 18px rgba(0,0,0,.55)}
+  /* toast */
+  #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:300;max-width:92vw;
+    background:#0a1b2e;border:2px solid var(--cyan);color:var(--text);padding:10px 16px;border-radius:12px;
+    font-weight:700;font-size:.9rem;box-shadow:0 8px 26px rgba(0,0,0,.6);transition:opacity .25s ease;opacity:0;pointer-events:none;text-align:center}
+  #toast.show{opacity:1}
+  /* ---------- overlay modals ---------- */
+  #overlay{position:fixed;inset:0;z-index:100;background:rgba(2,6,16,.82);display:grid;place-items:center;padding:12px}
+  #overlay-box{width:min(780px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#0c1a2c,#081221);
+    border:3px solid #2c6e9b;border-radius:16px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+  #overlay-box h2{font-family:var(--pix);font-size:14px;line-height:1.5;color:var(--cyan);margin:0 0 12px;text-shadow:0 0 8px rgba(56,248,255,.45)}
+  #overlay-box h3{font-family:var(--term);font-size:26px;color:var(--amber);margin:8px 0}
+  .mbody{font-size:1.02rem;line-height:1.55}
+  .mbody p{margin:6px 0}
+  .mbody ul{padding-left:20px;margin:6px 0}
+  .mfoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+  .btn{font-family:var(--body);font-weight:800;font-size:.92rem;color:var(--text);background:#12324d;border:2px solid #2c8fc8;border-radius:10px;padding:10px 14px;cursor:pointer;transition:transform .1s ease,filter .15s ease}
+  .btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(135deg,#0f7ea8,#19b6d8);border-color:#7ef1ff;color:#02141f}
+  .btn.ok{background:linear-gradient(135deg,#0e8f4c,#27cf74);border-color:#9bffc4;color:#03170c}
+  .btn.danger{background:linear-gradient(135deg,#b1122f,#ff3b5c);border-color:#ff9db0;color:#fff}
+  .btn.ghost{background:#0a1a2b;border-color:#2c6e9b}
+  .btn.small{padding:6px 10px;font-size:.8rem;border-radius:8px}
+  .btn.big{font-size:1.05rem;padding:13px 18px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+  .feedback{margin-top:10px;font-weight:800;min-height:1.3em;font-size:.95rem}
+  .feedback.bad{color:var(--red)}
+  .feedback.good{color:var(--green)}
+  input[type=number],input[type=text],textarea{
+    font-family:var(--term);font-size:22px;background:#06101c;color:var(--green);border:2px solid #2c6e9b;border-radius:8px;padding:6px 10px;outline:none;width:100%}
+  input[type=number]:focus,input[type=text]:focus,textarea:focus{border-color:var(--cyan)}
+  textarea{font-size:16px;min-height:110px;resize:vertical;word-break:break-all}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:120px;flex:1}
+  .field label{font-size:.8rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .row.between{justify-content:space-between}
+  .chip{display:inline-block;font-family:var(--term);font-size:19px;background:#06101c;border:1px solid #234a6b;border-radius:8px;padding:2px 9px;color:var(--cyan)}
+  .badge{font-family:var(--term);font-size:18px;background:#12324d;border:1px solid var(--cyan);border-radius:999px;padding:1px 9px;color:var(--cyan)}
+  .divider{height:2px;background:linear-gradient(90deg,transparent,#2c6e9b,transparent);margin:14px 0}
+  /* start screen */
+  .title-big{font-family:var(--pix);font-size:clamp(16px,4.2vw,26px);line-height:1.55;color:var(--cyan);text-align:center;text-shadow:0 0 14px rgba(56,248,255,.55);margin:6px 0 12px}
+  .title-sub{font-family:var(--term);font-size:clamp(20px,3.4vw,28px);color:var(--amber);text-align:center;letter-spacing:2px;margin-bottom:14px}
+  .story{font-size:1rem;line-height:1.6}
+  .story .hl{color:var(--amber);font-weight:800}
+  /* ---------- touch controls ---------- */
+  #touch-controls{position:absolute;left:0;right:0;bottom:10px;display:none;justify-content:space-between;align-items:flex-end;padding:0 12px;pointer-events:none;z-index:20}
+  #dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px;pointer-events:auto}
+  #dpad button{font-family:var(--pix);font-size:13px;color:var(--cyan);background:rgba(8,22,38,.72);border:2px solid #2c6e9b;border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none}
+  #dpad button:active{background:#194a70}
+  #dpad .up{grid-column:2;grid-row:1}
+  #dpad .left{grid-column:1;grid-row:2}
+  #dpad .right{grid-column:3;grid-row:2}
+  #dpad .down{grid-column:2;grid-row:3}
+  #btn-action{pointer-events:auto;font-family:var(--pix);font-size:12px;padding:14px 16px;border-radius:50%;border:3px solid var(--amber);background:rgba(40,26,4,.8);color:var(--amber);touch-action:none;user-select:none;-webkit-user-select:none;margin-bottom:6px}
+  @media (hover:none) and (pointer:coarse){#touch-controls{display:flex}}
+  @media (max-width:760px){#touch-controls{display:flex}}
+  /* ---------- console UI ---------- */
+  #console-ui{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(760px,95%);z-index:25;
+    background:rgba(5,14,26,.94);border:3px solid var(--cyan);border-radius:14px;padding:12px 14px;box-shadow:0 0 25px rgba(56,248,255,.25)}
+  #console-ui h4{margin:0 0 8px;font-family:var(--pix);font-size:11px;color:var(--cyan);line-height:1.6}
+  #console-ui .grid3{gap:8px}
+  #console-ui .field label{font-size:.72rem}
+  #console-ui input{text-align:center}
+  #console-actions{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  /* ---------- inventory ---------- */
+  .inv-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}
+  @media (max-width:640px){.inv-wrap{grid-template-columns:1fr}}
+  .inv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+  .inv-item{background:#0a1c2f;border:2px solid #234a6b;border-radius:10px;padding:8px 6px;text-align:center;cursor:pointer;font-size:.74rem;font-weight:800;transition:transform .1s ease,border-color .15s ease;user-select:none}
+  .inv-item:hover{transform:translateY(-2px);border-color:var(--cyan)}
+  .inv-item.sel{border-color:var(--amber);box-shadow:0 0 0 2px rgba(255,190,61,.35)}
+  .inv-item.new{animation:newItem 1s ease 2}
+  @keyframes newItem{0%,100%{box-shadow:0 0 0 0 rgba(69,255,138,0)}50%{box-shadow:0 0 0 6px rgba(69,255,138,.35)}}
+  .inv-item .ii{font-size:1.7rem;display:block;margin-bottom:4px}
+  .inv-detail{background:#081627;border:1px dashed #2c6e9b;border-radius:10px;padding:10px 12px;min-height:150px;font-size:.9rem;line-height:1.45}
+  .inv-empty{font-family:var(--term);font-size:20px;color:var(--muted)}
+  /* ---------- book ---------- */
+  .book-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .book-tab{font-family:var(--body);font-weight:800;font-size:.78rem;background:#0a1c2f;border:2px solid #234a6b;color:var(--text);padding:6px 10px;border-radius:999px;cursor:pointer}
+  .book-tab.active{background:#12324d;border-color:var(--cyan);color:var(--cyan)}
+  .book-body{background:#081627;border:1px solid #234a6b;border-radius:12px;padding:12px 16px;line-height:1.6;font-size:.98rem;overflow-x:auto}
+  .book-body h3{margin-top:0}
+  .book-body .formula{background:#06101c;border-left:3px solid var(--cyan);padding:8px 12px;border-radius:6px;margin:8px 0;overflow-x:auto}
+  .book-body table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.9rem}
+  .book-body td,.book-body th{border:1px solid #234a6b;padding:5px 8px;text-align:left}
+  .book-body th{background:#0c2238;color:var(--cyan)}
+  /* ---------- phone ---------- */
+  .phone-wrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .phone-svg{flex:0 0 170px;max-width:170px}
+  .phone-bubble{flex:1 1 260px;background:#fff;color:#12202e;border-radius:16px;padding:12px 14px;position:relative;font-weight:700;line-height:1.45;font-size:.95rem;min-height:110px}
+  .phone-bubble:before{content:'';position:absolute;left:-10px;top:26px;border:10px solid transparent;border-right-color:#fff}
+  @media (max-width:560px){.phone-svg{flex:0 0 120px}.phone-bubble:before{display:none}}
+  .phone-title{font-family:var(--pix);font-size:10px;color:var(--green);margin-bottom:8px;letter-spacing:.5px}
+  .phone-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  /* ---------- start / misc ---------- */
+  .center{text-align:center}
+  .mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+  .muted{color:var(--muted);font-size:.88rem}
+  .kbd{font-family:var(--term);font-size:18px;background:#06101c;border:1px solid #2c6e9b;border-radius:6px;padding:0 6px;color:var(--cyan)}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:8px}
+  .legend b{color:var(--text)}
+  .puz-canvas-wrap{background:#06101c;border:2px solid #234a6b;border-radius:10px;padding:6px;overflow:auto;text-align:center}
+  .puz-canvas-wrap canvas{max-width:100%;height:auto;display:inline-block;border-radius:6px;touch-action:none}
+  .opt-btn{display:block;width:100%;text-align:left;margin:6px 0;font-family:var(--term);font-size:24px;background:#0a1c2f;border:2px solid #2c6e9b;color:var(--text);border-radius:10px;padding:8px 12px;cursor:pointer}
+  .opt-btn:hover{border-color:var(--cyan);background:#102b45}
+  .opt-btn.correct{border-color:var(--green);background:#0d3323}
+  .opt-btn.wrong{border-color:var(--red);background:#3a0f1a}
+  .qty-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#081627;border:1px solid #234a6b;border-radius:10px;padding:7px 10px;margin:6px 0}
+  .qty-row .nm{font-weight:800;flex:1;min-width:110px}
+  .qty-row .seg{display:flex;border:2px solid #234a6b;border-radius:8px;overflow:hidden}
+  .qty-row .seg button{font-family:var(--body);font-weight:800;font-size:.78rem;padding:6px 10px;background:#0a1c2f;color:var(--muted);border:0;cursor:pointer}
+  .qty-row .seg button.on-s{background:var(--cyan);color:#02131e}
+  .qty-row .seg button.on-v{background:var(--purple);color:#160829}
+  .qty-row.wrong{border-color:var(--red)}
+  .qty-row.good{border-color:var(--green)}
+  /* explosion/win flash drawn on canvas; modal styling for victory */
+  .stat-row{display:flex;justify-content:space-between;border-bottom:1px dashed #234a6b;padding:4px 0;font-weight:700}
+  .stat-row span:last-child{color:var(--green)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="hud-left">
+      <span class="logo">🚀</span>
+      <div>
+        <div id="hud-title">OPERATION VECTOR</div>
+        <div id="hud-room">Ponte · Stanza 1/3</div>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <span class="pill" id="hud-score">0 pt</span>
+      <span class="pill err" id="hud-errors">⚠ 0</span>
+    </div>
+    <div class="hud-btns">
+      <button class="hbtn" id="btn-mute" title="Audio on/off"><span class="ic">🔊</span></button>
+      <button class="hbtn" id="btn-inv"><span class="ic">🎒</span><span>Zaino</span></button>
+      <button class="hbtn" id="btn-book"><span class="ic">📘</span><span>Libro</span></button>
+      <button class="hbtn" id="btn-phone"><span class="ic">📱</span><span>Prof</span></button>
+      <button class="hbtn" id="btn-menu"><span class="ic">⚙️</span><span>Menu</span></button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <canvas id="game" width="960" height="600"></canvas>
+    <div id="scanlines"></div>
+    <div id="vignette"></div>
+
+    <div id="touch-controls">
+      <div id="dpad">
+        <button class="up" data-dir="up">▲</button>
+        <button class="left" data-dir="left">◀</button>
+        <button class="right" data-dir="right">▶</button>
+        <button class="down" data-dir="down">▼</button>
+      </div>
+      <button id="btn-action">E</button>
+    </div>
+
+    <div id="console-ui" class="hidden">
+      <h4>🛸 CONSOLE DI COMANDO — RIENTRO</h4>
+      <div class="grid3">
+        <div class="field"><label>R<sub>x</sub> (componente x)</label><input type="number" id="c-rx" step="any" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label>R<sub>y</sub> (componente y)</label><input type="number" id="c-ry" step="any" inputmode="decimal" placeholder="0"></div>
+        <div class="field"><label>|R| (modulo)</label><input type="number" id="c-rmod" step="any" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <div id="console-actions">
+        <button class="btn ghost small" id="c-clear">Pulisci</button>
+        <button class="btn danger big" id="c-go">🚀 AVVIA RIENTRO</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="overlay" class="hidden"><div id="overlay-box"></div></div>
+
+<script>
+'use strict';
+/* =========================================================================
+   OPERATION VECTOR: RIENTRO SULLA TERRA
+   Gioco didattico sui vettori — single file, HTML5 + Canvas 2D + JS vanilla
+   ========================================================================= */
+
+/* ------------------------------ UTILITY ------------------------------ */
+const $ = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+const canvas = $('#game');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const overlay = $('#overlay');
+const overlayBox = $('#overlay-box');
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const rand = (a,b)=>a+Math.random()*(b-a);
+const randi = (a,b)=>Math.floor(rand(a,b+1));
+const nowMs = ()=>Date.now();
+
+function typeset(el){
+  let tries = 0;
+  (function run(){
+    if (window.MathJax && MathJax.typesetPromise){ MathJax.typesetPromise([el]).catch(()=>{}); return; }
+    if (++tries < 80) setTimeout(run, 150);
+  })();
+}
+let toastTimer = null;
+function toast(msg){
+  const t = $('#toast');
+  t.innerHTML = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ------------------------------ AUDIO ------------------------------ */
+let audioCtx = null;
+function ac(){
+  if (!audioCtx){
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ audioCtx = null; }
+  }
+  return audioCtx;
+}
+function tone(freq, dur, type='square', vol=0.05, delay=0){
+  if (state.muted) return;
+  const a = ac(); if (!a) return;
+  const t0 = a.currentTime + delay;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+  o.connect(g); g.connect(a.destination);
+  o.start(t0); o.stop(t0 + dur + 0.03);
+}
+function sfx(name){
+  switch(name){
+    case 'step': tone(110, .03, 'square', .018); break;
+    case 'pick': tone(660,.08,'square',.05); tone(880,.1,'square',.05,.08); break;
+    case 'ok': tone(523,.09,'square',.05); tone(659,.09,'square',.05,.09); tone(784,.14,'square',.05,.18); break;
+    case 'err': tone(180,.16,'sawtooth',.06); tone(120,.22,'sawtooth',.06,.14); break;
+    case 'door': tone(300,.12,'triangle',.05); tone(450,.14,'triangle',.05,.1); break;
+    case 'click': tone(500,.03,'square',.03); break;
+    case 'explode': tone(90,.7,'sawtooth',.09); tone(55,.9,'sawtooth',.09,.1); tone(180,.5,'square',.05,.05); break;
+    case 'win': [523,659,784,1047,1319].forEach((f,i)=>tone(f,.16,'square',.055,i*.13)); break;
+    case 'ring': tone(880,.1,'sine',.05); tone(880,.1,'sine',.05,.18); break;
+    case 'warn': tone(440,.08,'square',.03); break;
+  }
+}
+
+/* ------------------------------ STATE ------------------------------ */
+const SAVE_KEY = 'operation_vector_save_v1';
+function freshState(){
+  return { started:false, room:0, px:480, py:350, inv:[], solved:{}, errors:0, helps:0, score:0, finished:false, t0:nowMs(), muted:false };
+}
+let state = freshState();
+function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch(e){} }
+function hasSave(){ try { return !!localStorage.getItem(SAVE_KEY); } catch(e){ return false; } }
+function loadSave(){ try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return null; const s = JSON.parse(raw); return Object.assign(freshState(), s); } catch(e){ return null; } }
+function clearSave(){ try { localStorage.removeItem(SAVE_KEY); } catch(e){} }
+
+function has(id){ return state.inv.includes(id); }
+function addItem(id){
+  if (has(id)) return;
+  state.inv.push(id);
+  state.newItem = id;
+  save();
+  sfx('pick');
+  toast('🎒 Nuovo oggetto nello zaino: <b>' + ITEMS[id].name + '</b>');
+}
+function addScore(n){ state.score = Math.max(0, state.score + n); }
+function markSolved(key, pts){
+  if (!state.solved[key]){ state.solved[key] = true; addScore(pts||100); }
+  save(); updateHUD();
+}
+function addError(){
+  state.errors++; addScore(-10); save(); updateHUD(); sfx('err');
+}
+
+/* ------------------------------ DATA: ITEMS, RECIPES, THEORY, HINTS ------------------------------ */
+const ITEMS = {
+  badge_freccia: { icon:'🧭', name:'Badge Freccia Orientata', desc:'Un vettore è caratterizzato da <b>modulo</b> (lunghezza), <b>direzione</b> (la retta su cui giace) e <b>verso</b> (da dove punta la freccia).' },
+  righello: { icon:'📐', name:'Righello/Goniometro Vettoriale', desc:'Strumento per misurare moduli e angoli: serve per tracciare e sommare i vettori con il metodo punta-coda e la regola del parallelogramma.' },
+  chiave_lab: { icon:'🗝️', name:'Chiave del Laboratorio', desc:'Sblocca la porta stagna del Ponte e apre l\'accesso al Laboratorio di Fisica Moderno.' },
+  comp_vx: { icon:'➡️', name:'Componente vₓ', desc:'La componente orizzontale di un vettore: $v_x = v\\cos\\theta$. Con $v=10$ e $\\theta=30^\\circ$: $v_x = 10\\cos 30^\\circ \\approx 8{,}66$.' },
+  comp_vy: { icon:'⬆️', name:'Componente v_y', desc:'La componente verticale di un vettore: $v_y = v\\sin\\theta$. Con $v=10$ e $\\theta=30^\\circ$: $v_y = 10\\sin 30^\\circ = 5$.' },
+  vettore: { icon:'📦', name:'Vettore scomposto', desc:'Le due componenti combinate: il vettore $\\vec v = v_x\\hat i + v_y\\hat j$ con $v_x\\approx 8{,}66$ e $v_y=5$. Il suo modulo è $v=\\sqrt{v_x^2+v_y^2}=10$.' },
+  prisma: { icon:'🔺', name:'Prisma sin/cos', desc:'Prisma che proietta un vettore sugli assi: $\\cos\\theta$ dà la proiezione sull\'asse $x$, $\\sin\\theta$ quella sull\'asse $y$.' },
+  pass_hangar: { icon:'🎫', name:'Pass per l\'Hangar Propulsori', desc:'Autorizzazione per entrare nell\'Hangar di Rientro e raggiungere la cabina di comando.' },
+  i_hat: { icon:'➡️', name:'Versore î', desc:'Versore dell\'asse $x$: modulo $1$, punta nel verso positivo di $x$. Si scrive $\\hat i$.' },
+  j_hat: { icon:'⬆️', name:'Versore ĵ', desc:'Versore dell\'asse $y$: modulo $1$, punta nel verso positivo di $y$. Si scrive $\\hat j$.' },
+  base: { icon:'🧱', name:'Base ortonormale (î, ĵ)', desc:'I due versori $\\hat i$ e $\\hat j$, perpendicolari e di modulo $1$: ogni vettore del piano si scrive come $\\vec v = v_x\\hat i + v_y\\hat j$.' },
+  risultante: { icon:'🌟', name:'Vettore Risultante R', desc:'Il risultato della calibrazione: $\\vec R = \\vec A + \\vec B = 3\\hat i + 4\\hat j$, con modulo $|\\vec R|=\\sqrt{3^2+4^2}=5$.' },
+  codice_console: { icon:'🔑', name:'Codice di Sblocco Console', desc:'Sblocca la porta della cabina di comando. Dati di rotta: $R_x=3$, $R_y=4$, $|\\vec R|=5$.' }
+};
+const RECIPES = [
+  { a:'comp_vx', b:'comp_vy', out:'vettore', msg:'Componenti unite: ora hai il vettore scomposto!' },
+  { a:'i_hat', b:'j_hat', out:'base', msg:'Versori uniti: base ortonormale pronta!' }
+];
+
+const BOOK = [
+  { icon:'⚖️', title:'Scalari e vettori', html: String.raw`
+<p>In fisica le grandezze si dividono in due grandi famiglie.</p>
+<table>
+<tr><th>Grandezze scalari</th><th>Grandezze vettoriali</th></tr>
+<tr><td>Definite da un <b>solo numero</b> (con la sua unità di misura)</td><td>Definite da <b>modulo</b>, <b>direzione</b> e <b>verso</b></td></tr>
+<tr><td>temperatura, massa, tempo, energia, lunghezza</td><td>forza, velocità, spostamento, accelerazione, campo elettrico</td></tr>
+</table>
+<p>Un vettore si indica con una lettera sormontata da una freccia: $\vec v$, oppure in grassetto $\mathbf v$.</p>
+<p><b>Esempio:</b> se percorri 5 km su una strada di montagna, la <i>lunghezza del cammino</i> è uno scalare; lo <i>spostamento</i> (dal punto di partenza al punto di arrivo) è un vettore.</p>
+`},
+  { icon:'🎯', title:'Le caratteristiche del vettore', html: String.raw`
+<p>Ogni vettore è caratterizzato da tre elementi:</p>
+<ul>
+<li><b>Modulo</b> (o intensità): la lunghezza del segmento, un numero positivo con unità di misura. Si scrive $|\vec v|$ o semplicemente $v$.</li>
+<li><b>Direzione</b>: la retta lungo la quale giace il vettore (orizzontale, verticale, inclinata…).</li>
+<li><b>Verso</b>: uno dei due versi della direzione, indicato dalla punta della freccia.</li>
+</ul>
+<p>Un vettore è <b>applicato</b> in un punto. Due vettori con lo stesso modulo, direzione e verso sono <b>equipollenti</b>: per i vettori liberi si possono trasportare parallelamente a se stessi.</p>
+<p>Il <b>vettore nullo</b> $\vec 0$ ha modulo $0$ e verso indeterminato. Il <b>vettore opposto</b> $-\vec v$ ha lo stesso modulo e la stessa direzione di $\vec v$, ma verso contrario.</p>
+`},
+  { icon:'➕', title:'Somma grafica: punta-coda e parallelogramma', html: String.raw`
+<p><b>Metodo punta-coda:</b> per sommare $\vec a + \vec b$, disegna $\vec b$ con la coda sulla punta di $\vec a$; il vettore risultante $\vec R$ va dalla coda di $\vec a$ alla punta di $\vec b$. In formule:</p>
+<p>$$\vec R = \vec a + \vec b$$</p>
+<p><b>Regola del parallelogramma:</b> se $\vec a$ e $\vec b$ hanno la stessa coda, la somma è la diagonale del parallelogramma che ha per lati $\vec a$ e $\vec b$.</p>
+<p>La somma vettoriale è <b>commutativa</b> ($\vec a+\vec b=\vec b+\vec a$) e <b>associativa</b>. <b>Attenzione:</b> in generale $|\vec a+\vec b|\ne |\vec a|+|\vec b|$ (vale solo se i vettori hanno la stessa direzione e lo stesso verso).</p>
+<p><b>Sottrazione:</b> $\vec a-\vec b=\vec a+(-\vec b)$: si somma ad $\vec a$ il vettore opposto di $\vec b$.</p>
+`},
+  { icon:'📐', title:'Componenti cartesiane', html: String.raw`
+<p>Un vettore nel piano può essere scomposto lungo i due assi cartesiani. Se ha modulo $v$ e forma un angolo $\theta$ con l'asse $x$:</p>
+<div class="formula">$$v_x = v\cos\theta \qquad\qquad v_y = v\sin\theta$$</div>
+<p>Viceversa, note le componenti:</p>
+<div class="formula">$$v=\sqrt{v_x^2+v_y^2} \qquad\qquad \theta=\arctan\!\left(\frac{v_y}{v_x}\right)$$</div>
+<p>Per l'angolo attenzione al quadrante: il segno di $v_x$ e $v_y$ dice dove punta il vettore.</p>
+<p><b>Esempio:</b> $v=10$, $\theta=30^\circ$: $v_x=10\cos30^\circ=5\sqrt3\approx 8{,}66$ e $v_y=10\sin30^\circ=5$. Verifica: $\sqrt{8{,}66^2+5^2}=\sqrt{75+25}=10$.</p>
+`},
+  { icon:'🧭', title:'Versori î e ĵ', html: String.raw`
+<p>I <b>versori</b> sono vettori di modulo $1$ che indicano una direzione e un verso. Gli assi cartesiani hanno i loro versori:</p>
+<p>$$\hat i = (1;0)\ \text{(asse }x\text{)}, \qquad \hat j = (0;1)\ \text{(asse }y\text{)}$$</p>
+<p>Ogni vettore si può scrivere come combinazione lineare dei versori:</p>
+<div class="formula">$$\vec v = v_x\,\hat i + v_y\,\hat j$$</div>
+<p>Le componenti $v_x$ e $v_y$ sono i coefficienti di $\hat i$ e $\hat j$. Il modulo si calcola sempre con Pitagora: $|\vec v|=\sqrt{v_x^2+v_y^2}$.</p>
+<p><b>Esempio:</b> $\vec v = 3\hat i - 2\hat j$ ha componenti $(3;-2)$ e modulo $\sqrt{9+4}=\sqrt{13}$.</p>
+`},
+  { icon:'🧮', title:'Somma e differenza per componenti', html: String.raw`
+<p>Per sommare (o sottrarre) due vettori si sommano (o sottraono) le componenti corrispondenti:</p>
+<div class="formula">$$\vec R=\vec A+\vec B \;\Rightarrow\; R_x=A_x+B_x,\quad R_y=A_y+B_y$$</div>
+<div class="formula">$$\vec D=\vec A-\vec B \;\Rightarrow\; D_x=A_x-B_x,\quad D_y=A_y-B_y$$</div>
+<p>Poi si calcola il modulo con Pitagora: $|\vec R|=\sqrt{R_x^2+R_y^2}$.</p>
+<p><b>Esempio:</b> $\vec A=5\hat i+\hat j$ e $\vec B=-2\hat i+3\hat j$: $\vec R=(5-2)\hat i+(1+3)\hat j=3\hat i+4\hat j$ e $|\vec R|=\sqrt{3^2+4^2}=5$.</p>
+`}
+];
+
+const HINTS = {
+  pannello: { l1:'Scalare = solo un numero. Vettore = numero + direzione + verso. Chiediti: «mi serve sapere dove punta?»', l2:'Sono vettori: forza, velocità, spostamento, accelerazione. Sono scalari: temperatura, massa, tempo, energia.' },
+  drone: { l1:'Usa il metodo punta-coda: la coda del secondo vettore deve stare sulla punta del primo.', l2:'Trascina la punta di A fino a (3;4) = (1;1)+(2;3), poi la punta di B fino al generatore (6;5) = (3;4)+(3;1).' },
+  porta0: { l1:'La porta stagna non si apre senza una chiave… prova a risolvere il terminale del drone.', l2:'Il terminale del drone è il pannello rotondo più a destra nella stanza.' },
+  terminale_x: { l1:'La componente orizzontale è quella «adiacente» all\'angolo θ: quale funzione goniometrica usa il lato adiacente?', l2:'$v_x = v\\cos\\theta = 10\\cos 30^\\circ = 5\\sqrt3\\approx 8{,}66$. Il seno darebbe la componente verticale!' },
+  terminale_y: { l1:'La componente verticale è quella «opposta» all\'angolo θ: quale funzione goniometrica usa il cateto opposto?', l2:'$v_y = v\\sin\\theta = 10\\sin 30^\\circ = 5$. Attenzione a non scambiarla con $v_x$.' },
+  cassetto: { l1:'Il modulo di un vettore è la sua lunghezza: si calcola con Pitagora dalle componenti.', l2:'$v=\\sqrt{v_x^2+v_y^2}=\\sqrt{8{,}66^2+5^2}=\\sqrt{75+25}=\\sqrt{100}=10$. (Prima combina $v_x$ e $v_y$ nello zaino!)' },
+  porta1: { l1:'Per aprire il passaggio all\'Hangar serve il Pass: lo trovi nel cassetto di sicurezza.', l2:'Apri il cassetto con il vettore scomposto e inserisci il modulo 10.' },
+  versori: { l1:'I versori î e ĵ indicano le direzioni degli assi: il coefficiente di î è la componente x, quello di ĵ è la componente y.', l2:'$v_x=3$ e $v_y=-2$ si scrivono $3\\hat i - 2\\hat j$ (il segno segue la componente!).' },
+  calibrazione: { l1:'Somma le componenti x con le x e le y con le y: poi Pitagora per il modulo.', l2:'$\\vec A=5\\hat i+1\\hat j$, $\\vec B=-2\\hat i+3\\hat j$: $R_x=5-2=3$, $R_y=1+3=4$, $|\\vec R|=\\sqrt{9+16}=5$.' },
+  porta2: { l1:'La cabina di comando si apre con il codice che ottieni dalla calibrazione della rotta.', l2:'Completa il pannello di calibrazione: $R_x=3$, $R_y=4$, $|\\vec R|=5$.' },
+  console: { l1:'Sul display devi inserire il vettore risultante che hai trovato in Hangar: pensa alle sue componenti.', l2:'Inserisci $R_x=3$, $R_y=4$, $|\\vec R|=5$ e premi «AVVIA RIENTRO».' }
+};
+
+/* ------------------------------ HUD & OVERLAY HELPERS ------------------------------ */
+const ROOM_LABELS = ['Ponte · Stanza 1/3', 'Laboratorio · Stanza 2/3', 'Hangar · Stanza 3/3', 'Console di Comando'];
+function updateHUD(){
+  $('#hud-room').textContent = state.started ? ROOM_LABELS[state.room] : 'In attesa di lancio…';
+  $('#hud-score').textContent = state.score + ' pt';
+  $('#hud-errors').textContent = '⚠ ' + state.errors;
+}
+let overlayClosable = true;
+function openModal(html, opts){
+  opts = opts || {};
+  overlayClosable = opts.closable !== false;
+  overlayBox.innerHTML = html;
+  overlay.classList.remove('hidden');
+  typeset(overlayBox);
+  overlayBox.scrollTop = 0;
+  sfx('click');
+}
+function closeModal(){
+  overlay.classList.add('hidden');
+  overlayBox.innerHTML = '';
+  // stop any running puzzle pointer listeners by flag
+  window.__pzActive = null;
+}
+function dialog(title, bodyHtml, buttons, opts){
+  const btns = (buttons||[{label:'Chiudi', cls:'ghost', fn:'closeModal()'}]).map(function(b){
+    return '<button class="btn '+(b.cls||'')+'" onclick="'+(b.fn||'closeModal()')+'">'+b.label+'</button>';
+  }).join('');
+  openModal('<h2>'+title+'</h2><div class="mbody">'+bodyHtml+'</div><div class="mfoot">'+btns+'</div>', opts);
+}
+function alreadySolved(name){
+  dialog('✅ Già risolto', '<p><b>'+name+'</b> è già stato sistemato. Procedi con il prossimo obiettivo!</p>', [{label:'Ok', cls:'primary', fn:'closeModal()'}]);
+}
+
+/* ------------------------------ INVENTORY ------------------------------ */
+let invSel = [];
+function openInventory(){
+  invSel = [];
+  renderInventory();
+}
+function renderInventory(){
+  const itemsHtml = state.inv.length
+    ? state.inv.map(function(id){
+        const it = ITEMS[id];
+        return '<div class="inv-item'+(invSel.includes(id)?' sel':'')+'" onclick="invClick(\''+id+'\')"><span class="ii">'+it.icon+'</span>'+it.name+'</div>';
+      }).join('')
+    : '<div class="inv-empty">Lo zaino è vuoto. Esplora la stanza e risolvi gli enigmi!</div>';
+  const detail = invSel.length
+    ? invSel.map(function(id){
+        const it = ITEMS[id];
+        return '<p><b>'+it.icon+' '+it.name+'</b></p><p>'+it.desc+'</p>';
+      }).join('<div class="divider"></div>')
+    : '<p class="muted">Seleziona un oggetto per esaminarlo.</p><p class="muted">Seleziona <b>due oggetti</b> e premi <b>Combina</b> per unirli (es. le due componenti!).</p>';
+  const canCombine = invSel.length === 2;
+  openModal(
+    '<h2>🎒 Zaino — oggetti e concetti raccolti</h2>' +
+    '<div class="inv-wrap">' +
+      '<div class="inv-grid">'+itemsHtml+'</div>' +
+      '<div><div class="inv-detail" id="inv-detail">'+detail+'</div>' +
+      '<div class="row mt8"><button class="btn ok" id="inv-combine" '+(canCombine?'':'disabled')+' onclick="invCombine()">🔧 Combina selezionati</button>' +
+      '<button class="btn ghost" onclick="openBook()">📘 Libro di teoria</button></div>' +
+      '<div class="feedback" id="inv-feedback"></div></div>' +
+    '</div>' +
+    '<div class="mfoot"><button class="btn primary" onclick="closeModal()">Chiudi zaino</button></div>'
+  );
+  // hint from puzzle
+  if (state.newItem){
+    const it = ITEMS[state.newItem];
+    if (it){ /* keep new badge */ }
+  }
+}
+function invClick(id){
+  sfx('click');
+  if (invSel.includes(id)) invSel = invSel.filter(function(x){return x!==id;});
+  else {
+    if (invSel.length >= 2) invSel.shift();
+    invSel.push(id);
+  }
+  renderInventory();
+}
+function invCombine(){
+  if (invSel.length !== 2) return;
+  const [a,b] = invSel;
+  const rec = RECIPES.find(function(r){ return (r.a===a && r.b===b) || (r.a===b && r.b===a); });
+  const fb = $('#inv-feedback');
+  if (!rec){
+    if (fb){ fb.className='feedback bad'; fb.textContent='🤔 Questi due oggetti non si combinano tra loro.'; }
+    sfx('err'); return;
+  }
+  if (has(rec.out)){
+    if (fb){ fb.className='feedback bad'; fb.textContent='Hai già questo oggetto nello zaino!'; }
+    return;
+  }
+  addItem(rec.out);
+  addScore(30); updateHUD();
+  invSel = [];
+  renderInventory();
+  const fb2 = $('#inv-feedback');
+  if (fb2){ fb2.className='feedback good'; fb2.textContent='✅ '+rec.msg; }
+  sfx('ok');
+}
+
+/* ------------------------------ THEORY BOOK ------------------------------ */
+let bookIdx = 0;
+function openBook(idx){
+  bookIdx = (typeof idx === 'number') ? idx : bookIdx;
+  const tabs = BOOK.map(function(ch,i){
+    return '<button class="book-tab'+(i===bookIdx?' active':'')+'" onclick="showBookChapter('+i+')">'+ch.icon+' '+ch.title+'</button>';
+  }).join('');
+  openModal(
+    '<h2>📘 Libro di Teoria — Vettori</h2>' +
+    '<div class="book-tabs">'+tabs+'</div>' +
+    '<div class="book-body" id="book-body"></div>' +
+    '<div class="mfoot"><button class="btn primary" onclick="closeModal()">Chiudi libro</button><button class="btn ghost" onclick="openInventory()">🎒 Zaino</button></div>'
+  );
+  showBookChapter(bookIdx);
+}
+function showBookChapter(i){
+  bookIdx = i;
+  $('#book-body').innerHTML = '<h3>'+BOOK[i].icon+' '+BOOK[i].title+'</h3>' + BOOK[i].html;
+  $$('.book-tab').forEach(function(t, j){ t.classList.toggle('active', j===i); });
+  typeset($('#book-body'));
+  $('#overlay-box').scrollTop = 0;
+}
+
+/* ------------------------------ PROFESSOR PHONE ------------------------------ */
+const PROF_SVG = `<svg viewBox="0 0 180 210" class="phone-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Il Professor Vettore">
+  <rect x="2" y="2" width="176" height="206" rx="18" fill="#0a2238" stroke="#38f8ff" stroke-width="3"/>
+  <path d="M24 204 Q28 158 90 150 Q152 158 156 204 Z" fill="#eef6ff"/>
+  <path d="M72 152 L90 180 L108 152" fill="none" stroke="#9cc4e4" stroke-width="5"/>
+  <rect x="78" y="126" width="24" height="30" rx="8" fill="#e6b287"/>
+  <ellipse cx="90" cy="94" rx="44" ry="50" fill="#f2c49b"/>
+  <ellipse cx="46" cy="98" rx="8" ry="12" fill="#e6b287"/>
+  <ellipse cx="134" cy="98" rx="8" ry="12" fill="#e6b287"/>
+  <path d="M47 72 Q52 36 90 34 Q128 36 133 72 Q124 56 106 52 Q90 44 74 52 Q56 56 47 72 Z" fill="#5a5f6b"/>
+  <path d="M50 102 Q54 152 90 156 Q126 152 130 102 Q119 124 90 126 Q61 124 50 102 Z" fill="#6b707c"/>
+  <path d="M72 124 Q90 138 108 124 Q90 130 72 124 Z" fill="#3a2a2a"/>
+  <circle cx="71" cy="93" r="16" fill="rgba(160,230,255,.25)" stroke="#22313f" stroke-width="4"/>
+  <circle cx="109" cy="93" r="16" fill="rgba(160,230,255,.25)" stroke="#22313f" stroke-width="4"/>
+  <line x1="87" y1="93" x2="93" y2="93" stroke="#22313f" stroke-width="4"/>
+  <circle cx="71" cy="93" r="4" fill="#1e2a35"/>
+  <circle cx="109" cy="93" r="4" fill="#1e2a35"/>
+  <path d="M58 77 Q71 72 84 77" stroke="#4a4f5a" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M96 77 Q109 72 122 77" stroke="#4a4f5a" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M90 96 Q85 108 92 111" stroke="#d19a70" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M76 124 Q90 134 104 124" stroke="#f5f5f5" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <rect x="118" y="166" width="8" height="22" rx="3" fill="#2c6e9b"/>
+  <rect x="128" y="170" width="8" height="18" rx="3" fill="#ffbe3d"/>
+</svg>`;
+function hintContext(){
+  if (state.room === 0){
+    if (!state.solved.pannello) return 'pannello';
+    if (!state.solved.drone) return 'drone';
+    return 'porta0';
+  }
+  if (state.room === 1){
+    if (!state.solved.terminale_x) return 'terminale_x';
+    if (!state.solved.terminale_y) return 'terminale_y';
+    if (!state.solved.cassetto) return 'cassetto';
+    return 'porta1';
+  }
+  if (state.room === 2){
+    if (!state.solved.versori) return 'versori';
+    if (!state.solved.calibrazione) return 'calibrazione';
+    return 'porta2';
+  }
+  return 'console';
+}
+function openPhone(){
+  state.helps++; addScore(-5); save(); updateHUD();
+  sfx('ring');
+  $('#btn-phone').classList.remove('pulse');
+  openModal(
+    '<h2>📱 Il Prof al telefono</h2>' +
+    '<div class="phone-wrap">' +
+      '<div>'+PROF_SVG+'<div class="phone-title center">PROF. VETTORE</div></div>' +
+      '<div class="phone-bubble" id="prof-bubble">Pronto? Sono il Professor Vettore. Respira: l\'avaria si risolve un vettore alla volta! Chiedimi un indizio.</div>' +
+    '</div>' +
+    '<div class="phone-actions">' +
+      '<button class="btn ghost" onclick="phoneHint(1)">💡 Aiuto 1 — indizio</button>' +
+      '<button class="btn primary" onclick="phoneHint(2)">🧠 Aiuto 2 — formula/trucco</button>' +
+    '</div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Riaggancia</button></div>'
+  );
+}
+function phoneHint(level){
+  const ctxKey = hintContext();
+  const h = HINTS[ctxKey] || HINTS.console;
+  const bubble = $('#prof-bubble');
+  const text = (level === 2 ? h.l2 : h.l1);
+  bubble.innerHTML = (level === 2 ? '🧠 ' : '💡 ') + text;
+  typeset(bubble);
+  sfx('click');
+}
+
+/* ------------------------------ SAVE IMPORT/EXPORT & MENU ------------------------------ */
+function encodeSave(){
+  const json = JSON.stringify(state);
+  return btoa(unescape(encodeURIComponent(json)));
+}
+function decodeSave(str){
+  try {
+    const json = decodeURIComponent(escape(atob(str.trim())));
+    const obj = JSON.parse(json);
+    if (!obj || typeof obj !== 'object' || !('room' in obj)) return null;
+    return Object.assign(freshState(), obj);
+  } catch(e){ return null; }
+}
+function openMenu(){
+  const btn = '<button class="btn '+(state.muted?'danger':'ghost')+' small" onclick="toggleMute()">'+(state.muted?'🔇 Audio OFF':'🔊 Audio ON')+'</button>';
+  openModal(
+    '<h2>⚙️ Menu di missione</h2>' +
+    '<div class="row">'+btn+'</div>' +
+    '<div class="divider"></div>' +
+    '<div class="row">' +
+      '<button class="btn ghost" onclick="exportSaveUI()">📤 Esporta codice di salvataggio</button>' +
+      '<button class="btn ghost" onclick="importSaveUI()">📥 Importa codice di salvataggio</button>' +
+    '</div>' +
+    '<div class="divider"></div>' +
+    '<div class="row">' +
+      '<button class="btn primary" onclick="downloadPDF()">📄 Scarica Report Missione (PDF)</button>' +
+    '</div>' +
+    '<div class="divider"></div>' +
+    '<div class="row">' +
+      '<button class="btn danger" onclick="askReset()">↺ Azzera partita</button>' +
+      '<button class="btn ghost" onclick="closeModal()">Chiudi</button>' +
+    '</div>'
+  );
+}
+function toggleMute(){
+  state.muted = !state.muted; save();
+  $('#btn-mute').innerHTML = '<span class="ic">' + (state.muted ? '🔇' : '🔊') + '</span>';
+  toast(state.muted ? '🔇 Audio disattivato' : '🔊 Audio attivato');
+  if (!overlay.classList.contains('hidden') && overlayBox.innerHTML.indexOf('Menu di missione') >= 0) openMenu();
+}
+function exportSaveUI(){
+  const code = encodeSave();
+  openModal(
+    '<h2>📤 Esporta codice di salvataggio</h2>' +
+    '<p>Copia questo codice (Base64) e incollalo sul altro dispositivo nella funzione «Importa».</p>' +
+    '<textarea id="save-code" readonly>' + code + '</textarea>' +
+    '<div class="mfoot"><button class="btn primary" onclick="copySaveCode()">📋 Copia codice</button>' +
+    '<button class="btn ghost" onclick="openMenu()">Indietro</button></div>'
+  );
+}
+function copySaveCode(){
+  const ta = $('#save-code');
+  if (!ta) return;
+  ta.select();
+  let done = false;
+  try { done = document.execCommand('copy'); } catch(e){}
+  if (navigator.clipboard && !done){ navigator.clipboard.writeText(ta.value).then(function(){ toast('📋 Codice copiato!'); }).catch(function(){}); }
+  toast(done ? '📋 Codice copiato!' : 'Seleziona e copia il codice manualmente');
+}
+function importSaveUI(){
+  openModal(
+    '<h2>📥 Importa codice di salvataggio</h2>' +
+    '<p>Incolla qui il codice esportato dall\'altro dispositivo.</p>' +
+    '<textarea id="save-import" placeholder="Incolla qui il codice Base64..."></textarea>' +
+    '<div class="feedback" id="import-fb"></div>' +
+    '<div class="mfoot"><button class="btn ok" onclick="doImportSave()">Importa</button>' +
+    '<button class="btn ghost" onclick="openMenu()">Indietro</button></div>'
+  );
+}
+function doImportSave(){
+  const ta = $('#save-import'); const fb = $('#import-fb');
+  const s = decodeSave(ta.value || '');
+  if (!s){ fb.className='feedback bad'; fb.textContent='❌ Codice non valido.'; sfx('err'); return; }
+  state = s;
+  save(); updateHUD(); closeModal(); syncScene();
+  toast('✅ Salvataggio importato! Bentornato, comandante.');
+  sfx('ok');
+}
+function askReset(){
+  dialog('↺ Azzerare la partita?', '<p>Tutti i progressi (stanze, oggetti, punteggio) verranno persi.</p>',
+    [{label:'Annulla', cls:'ghost', fn:'closeModal()'}, {label:'Sì, azzera', cls:'danger', fn:'resetGame()'}]);
+}
+function resetGame(){
+  clearSave();
+  state = freshState();
+  state.started = true;
+  state.room = 0;
+  state.px = ROOMS[0].start.x; state.py = ROOMS[0].start.y;
+  save(); closeModal(); syncScene(); updateHUD();
+  toast('🚀 Nuova missione avviata!');
+}
+
+/* ------------------------------ PDF REPORT ------------------------------ */
+function downloadPDF(){
+  try {
+    const jsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : null;
+    if (!jsPDF){ toast('❌ PDF non disponibile (libreria non caricata).'); return; }
+    const doc = new jsPDF();
+    const solvedNames = {
+      pannello:'Pannello di smistamento (scalari/vettori)', drone:'Terminale del Drone (punta-coda)',
+      terminale_x:'Terminale asse x (v_x)', terminale_y:'Terminale asse y (v_y)',
+      cassetto:'Cassetto di sicurezza (modulo)', versori:'Assemblatore dei versori',
+      calibrazione:'Calibrazione rotta (somma componenti)'
+    };
+    let y = 20;
+    doc.setFontSize(16); doc.setTextColor(20,90,160);
+    doc.text('OPERATION VECTOR - Report Missione', 14, y); y += 9;
+    doc.setFontSize(10); doc.setTextColor(60,70,85);
+    doc.text('Data: ' + new Date().toLocaleDateString('it-IT'), 14, y); y += 6;
+    doc.text('Stanza raggiunta: ' + ROOM_LABELS[state.room], 14, y); y += 6;
+    doc.text('Punteggio: ' + state.score + ' pt', 14, y); y += 6;
+    doc.text('Errori commessi: ' + state.errors + '   |   Aiuti chiesti al Prof: ' + state.helps, 14, y); y += 6;
+    doc.text('Missione completata: ' + (state.finished ? 'SI - atterraggio riuscito!' : 'in corso'), 14, y); y += 10;
+    doc.setFontSize(12); doc.setTextColor(20,20,30);
+    doc.text('Obiettivi risolti:', 14, y); y += 7;
+    doc.setFontSize(10);
+    Object.keys(solvedNames).forEach(function(k){
+      if (state.solved[k]){ if (y > 280){ doc.addPage(); y = 20; } doc.text('- ' + solvedNames[k], 16, y); y += 6; }
+    });
+    if (!Object.keys(solvedNames).some(function(k){return state.solved[k];})){ doc.text('- nessuno ancora', 16, y); y += 6; }
+    y += 4;
+    if (y > 260){ doc.addPage(); y = 20; }
+    doc.setFontSize(12); doc.setTextColor(20,20,30); doc.text('Oggetti nello zaino:', 14, y); y += 7;
+    doc.setFontSize(10);
+    state.inv.forEach(function(id){ if (y > 280){ doc.addPage(); y = 20; } doc.text('- ' + ITEMS[id].name, 16, y); y += 6; });
+    if (!state.inv.length){ doc.text('- zaino vuoto', 16, y); y += 6; }
+    doc.save('operation_vector_report.pdf');
+    toast('📄 Report PDF scaricato!');
+    sfx('ok');
+  } catch(e){
+    toast('❌ Errore nella generazione del PDF.');
+  }
+}
+
+/* ------------------------------ START SCREEN ------------------------------ */
+function showStart(){
+  const sv = hasSave();
+  const html =
+    '<div class="title-big">OPERATION VECTOR</div>' +
+    '<div class="title-sub">— RIENTRO SULLA TERRA —</div>' +
+    '<div class="story">' +
+    '<p>Anno 2187. Stai rientrando verso la Terra dopo una missione tra le stelle, quando all\'improvviso scatta l\'<span class="hl">AVARIA</span>: i sistemi di navigazione e propulsione vanno in tilt!</p>' +
+    '<p>Per salvarti dovrai esplorare <b>3 ambientazioni</b> della navicella, raccogliere oggetti e conoscenze nello <b>zaino</b>, risolvere enigmi sempre più complessi sui <b>vettori</b> e sbloccare la <b>Console di Comando Finale</b>.</p>' +
+    '<p class="muted">🎮 PC: frecce/WASD per muoverti, <span class="kbd">E</span> o <span class="kbd">Spazio</span> per interagire, oppure clicca/tocca un oggetto. 📱 Smartphone: D-pad e pulsante E.</p>' +
+    '</div>' +
+    '<div class="mfoot">' +
+      (sv ? '<button class="btn ok big" onclick="continueGame()">▶ Continua Missione</button>' : '') +
+      '<button class="btn primary big" onclick="'+(sv?'askNewGame()':'newGame()')+'">🚀 Nuova Partita</button>' +
+      '<button class="btn ghost" onclick="openBook(0)">📘 Libro di Teoria</button>' +
+    '</div>';
+  openModal(html, {closable:false});
+}
+function askNewGame(){
+  dialog('Nuova partita?', '<p>Se inizi una nuova partita, il salvataggio attuale verrà sovrascritto.</p>',
+    [{label:'Annulla', cls:'ghost', fn:'showStart()'}, {label:'Sì, riparti', cls:'primary', fn:'newGame()'}]);
+}
+function newGame(){
+  closeModal();
+  state = freshState();
+  state.started = true; state.room = 0;
+  state.px = ROOMS[0].start.x; state.py = ROOMS[0].start.y;
+  save(); syncScene(); updateHUD();
+  sfx('door');
+  toast('🚀 Missione avviata: risolvi l\'avaria sul Ponte!');
+}
+function continueGame(){
+  const s = loadSave();
+  if (!s){ newGame(); return; }
+  state = s; state.started = true;
+  closeModal(); syncScene(); updateHUD();
+  toast('▶ Missione ripresa dalla ' + ROOM_LABELS[state.room]);
+}
+
+/* =========================================================================
+   CANVAS GAME — scene, player, disegno pixel art
+   ========================================================================= */
+const ROOMS = [
+  {
+    id:'ponte', name:'Ponte della Stazione Spaziale', start:{x:480,y:340},
+    objects:[
+      { id:'pannello', label:'Pannello di smistamento energia', x:180, y:200, w:120, h:100, r:130 },
+      { id:'armadietto', label:'Armadietto', x:820, y:170, w:84, h:112, r:110 },
+      { id:'drone', label:'Terminale del Drone', x:650, y:440, w:120, h:84, r:130 },
+      { id:'porta0', label:'Porta stagna', x:900, y:330, w:64, h:180, r:120 }
+    ]
+  },
+  {
+    id:'lab', name:'Laboratorio di Fisica Moderno', start:{x:130,y:360},
+    objects:[
+      { id:'terminale_x', label:'Terminale orizzontale (asse x)', x:190, y:180, w:120, h:100, r:130 },
+      { id:'terminale_y', label:'Terminale verticale (asse y)', x:770, y:180, w:120, h:100, r:130 },
+      { id:'cassetto', label:'Cassetto di sicurezza', x:480, y:490, w:130, h:74, r:120 },
+      { id:'porta1', label:'Porta verso l\'Hangar', x:900, y:330, w:64, h:180, r:120 }
+    ]
+  },
+  {
+    id:'hangar', name:'Hangar di Rientro / Sala Propulsori', start:{x:130,y:360},
+    objects:[
+      { id:'versori', label:'Assemblatore dei versori', x:190, y:180, w:120, h:100, r:130 },
+      { id:'calibrazione', label:'Pannello di calibrazione rotta', x:770, y:180, w:120, h:100, r:130 },
+      { id:'porta2', label:'Porta della cabina di comando', x:900, y:330, w:64, h:180, r:120 }
+    ]
+  },
+  { id:'console', name:'Console di Comando', objects:[] }
+];
+
+let keys = { up:false, down:false, left:false, right:false };
+let playerTarget = null;
+let pendingObjId = null;
+let nearObjId = null;
+let playerMoving = false;
+let particles = [];
+let fadeFlash = 0;
+let anim = null;
+let gameT = 0;
+let stepSoundT = 0;
+
+const stars = [];
+for (let i=0;i<150;i++) stars.push({ x: rand(0,W), y: rand(0,H), r: Math.random()<0.82?1:2, ph: rand(0,6.28), sp: rand(.6,2.4) });
+
+/* -------- helpers di disegno -------- */
+function R(x,y,w,h,c){ ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+function TXT(txt,x,y,size,color,align,font){
+  ctx.font = (size||22) + 'px "' + (font||'VT323') + '", monospace';
+  ctx.fillStyle = color || '#dff9ff';
+  ctx.textAlign = align || 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(txt, Math.round(x), Math.round(y));
+}
+function arrow(x1,y1,x2,y2,color,width,head,c){
+  c = c || ctx;
+  const ang = Math.atan2(y2-y1, x2-x1);
+  const hl = head || 12;
+  c.strokeStyle = color; c.fillStyle = color; c.lineWidth = width || 4; c.lineCap='round';
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2 - Math.cos(ang)*hl*0.6, y2 - Math.sin(ang)*hl*0.6); c.stroke();
+  c.beginPath();
+  c.moveTo(x2,y2);
+  c.lineTo(x2 - Math.cos(ang-0.45)*hl, y2 - Math.sin(ang-0.45)*hl);
+  c.lineTo(x2 - Math.cos(ang+0.45)*hl, y2 - Math.sin(ang+0.45)*hl);
+  c.closePath(); c.fill();
+}
+
+/* -------- particelle -------- */
+function spawnParticle(p){ particles.push(p); }
+function updateParticles(dt){
+  for (let i=particles.length-1;i>=0;i--){
+    const p = particles[i];
+    p.x += p.vx*dt; p.y += p.vy*dt; p.vy += (p.g||0)*dt; p.life -= dt;
+    if (p.life <= 0) particles.splice(i,1);
+  }
+}
+function drawParticles(){
+  particles.forEach(function(p){
+    ctx.globalAlpha = clamp(p.life / (p.maxLife||p.life+0.001), 0, 1);
+    R(p.x, p.y, p.s||3, p.s||3, p.c);
+  });
+  ctx.globalAlpha = 1;
+}
+
+/* -------- sfondi -------- */
+function drawStars(t){
+  for (const s of stars){
+    const a = 0.35 + 0.45*Math.sin(t*s.sp + s.ph);
+    ctx.fillStyle = 'rgba(220,240,255,' + Math.max(0.08, a).toFixed(2) + ')';
+    ctx.fillRect(Math.round(s.x), Math.round(s.y), s.r, s.r);
+  }
+}
+function drawSpaceBg(t){
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#050a18'); g.addColorStop(1,'#0a1428');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  drawStars(t);
+}
+function drawFloorTiles(x0,y0,x1,y1,c1,c2,size){
+  for (let y=y0; y<y1; y+=size){
+    for (let x=x0; x<x1; x+=size){
+      const even = ((Math.floor(x/size) + Math.floor(y/size)) % 2) === 0;
+      R(x, y, size, size, even ? c1 : c2);
+    }
+  }
+}
+function drawWalls(color, edge, glow){
+  R(0,0,W,26,color); R(0,H-26,W,26,color); R(0,0,26,H,color); R(W-26,0,26,H,color);
+  R(0,26,W,3,edge); R(0,H-29,W,3,edge); R(26,0,3,H,edge); R(W-29,0,3,H,edge);
+  // rivetti
+  for (let x=40; x<W-30; x+=70){ R(x, 10, 6, 6, edge); R(x, H-16, 6, 6, edge); }
+  for (let y=50; y<H-30; y+=70){ R(10, y, 6, 6, edge); R(W-16, y, 6, 6, edge); }
+  if (glow){ ctx.fillStyle = glow; ctx.fillRect(0,0,W,H); }
+}
+
+/* -------- oggetti: disegno -------- */
+function drawDoor(o, unlocked, t){
+  const x = o.x - o.w/2, y = o.y - o.h/2, w = o.w, h = o.h;
+  R(x-6, y-8, w+12, h+16, '#0d1826');
+  R(x, y, w, h, '#2b4d6d');
+  R(x+5, y+5, w-10, h-10, '#1d3850');
+  // oblò
+  ctx.fillStyle = unlocked ? '#45ff8a' : '#ffbe3d';
+  ctx.beginPath(); ctx.arc(x+w/2, y+h*0.38, 10, 0, Math.PI*2); ctx.fill();
+  R(x+w/2-2, y+h*0.45, 4, h*0.35, '#0d1826');
+  // spia
+  const blink = (Math.sin(t*5)>0) ? 1 : .35;
+  ctx.globalAlpha = blink; R(x+w/2-8, y+h-24, 16, 8, unlocked ? '#45ff8a' : '#ff3b5c'); ctx.globalAlpha = 1;
+  TXT(unlocked ? 'APERTA' : 'CHIUSA', x+w/2, y+h-40, 15, unlocked ? '#9bffc4' : '#ffb0be', 'center');
+}
+function drawScreen(o, color, txt, t, solved){
+  const x = o.x - o.w/2, y = o.y - o.h/2, w = o.w, h = o.h;
+  R(x-8, y-10, w+16, h+22, '#152a3f');
+  R(x, y, w, h, '#0a1a2b');
+  R(x+6, y+6, w-12, h-30, solved ? '#0f3d2a' : color);
+  // scanline
+  ctx.globalAlpha=.18; for (let i=0;i<h-36;i+=4) R(x+6, y+8+i, w-12, 1, '#000'); ctx.globalAlpha=1;
+  TXT(txt, o.x, y + (h-24)/2 + 4, 18, solved ? '#9bffc4' : '#04141f', 'center');
+  // tastiera
+  R(x+8, y+h-18, w-16, 10, '#0c1a28');
+  // spia
+  const on = solved ? true : (Math.sin(t*4 + o.x) > 0);
+  R(x+w-18, y-6, 8, 8, on ? (solved ? '#45ff8a' : '#ffbe3d') : '#33475c');
+  if (solved) TXT('✓', x + w + 2, y - 12, 24, '#45ff8a', 'center');
+}
+function drawPannello(o, t){
+  const x = o.x - o.w/2, y = o.y - o.h/2, w = o.w, h = o.h;
+  R(x-6, y-8, w+12, h+16, '#0d1826');
+  R(x, y, w, h, '#1c3044');
+  R(x+4, y+4, w-8, h-8, '#12222f');
+  for (let i=0;i<7;i++) R(x+8+i*15, y+8, 8, 9, i%2 ? '#ffbe3d' : '#2b3e50');
+  // lucine
+  for (let i=0;i<4;i++){
+    const on = ((Math.floor(t*3) + i) % 3) === 0;
+    R(x+14+i*24, y+26, 12, 12, on ? '#45ff8a' : '#1d4a39');
+  }
+  // interruttori
+  R(x+16, y+50, 26, 34, '#2c6e9b'); R(x+20, y+54, 18, 12, '#38f8ff');
+  R(x+54, y+50, 26, 34, '#7a2a3a'); R(x+58, y+54, 18, 12, '#ff3b5c');
+  R(x+88, y+50, 18, 34, '#1f3b55');
+}
+function drawDroneObj(o, t){
+  const x = o.x, y = o.y + Math.sin(t*2)*5, w = o.w, h = o.h;
+  // ombra
+  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(o.x, o.y+34, 48, 12, 0, 0, Math.PI*2); ctx.fill();
+  // rotori
+  const spin = Math.sin(t*14)*4;
+  R(x-w/2-16, y-h/2-4 + spin, 30, 6, '#5b7a99'); R(x+w/2-14, y-h/2-4 - spin, 30, 6, '#5b7a99');
+  R(x-w/2-16, y+h/2-8, 30, 6, '#5b7a99'); R(x+w/2-14, y+h/2-8, 30, 6, '#5b7a99');
+  // corpo
+  R(x-w/2, y-h/2, w, h, '#3a6a8f');
+  R(x-w/2+6, y-h/2+6, w-12, h-12, '#2b5474');
+  R(x-w/2+16, y-h/2+14, w-32, 12, '#0a1a2b');
+  const led = Math.sin(t*5)>0;
+  R(x-8, y+8, 16, 10, led ? '#45ff8a' : '#1c4a39');
+  R(x-w/2+10, y+h-14, 14, 8, '#ffbe3d');
+  R(x+w/2-24, y+h-14, 14, 8, '#38f8ff');
+}
+function drawArmadietto(o, t){
+  const x=o.x-o.w/2, y=o.y-o.h/2, w=o.w, h=o.h;
+  R(x-4, y-6, w+8, h+12, '#0c1724');
+  R(x, y, w, h, '#4a6078');
+  R(x+4, y+4, w-8, h-8, '#37495d');
+  R(x+w/2-1, y+6, 2, h-12, '#1c2836');
+  R(x+w/2-8, y+h/2-8, 6, 16, '#ffbe3d'); R(x+w/2+2, y+h/2-8, 6, 16, '#ffbe3d');
+  TXT('EQUIP.', o.x, y+14, 15, '#9fc2dd', 'center');
+}
+function drawCassetto(o, t){
+  const x=o.x-o.w/2, y=o.y-o.h/2, w=o.w, h=o.h;
+  R(x-6, y-8, w+12, h+14, '#0c1724');
+  R(x, y, w, h, '#4c637c');
+  R(x+5, y+5, w-10, 18, '#3a4f66');
+  R(x+10, y+4, 28, 8, '#f2c49b'); R(x+6, y-2, 36, 6, '#ffbe3d');
+  R(x+w/2-22, y+30, 44, 10, '#9fb6cb');
+  R(x+w/2-5, y+34, 10, 14, '#1c2836');
+  TXT('SICUREZZA', o.x, y+h-10, 14, '#cfe4f6', 'center');
+  if (state.solved.cassetto) TXT('✓', x+w+8, y-8, 26, '#45ff8a', 'center');
+}
+function drawEngine(t){
+  // grande motore in alto al centro dell'hangar
+  const cx = 480, cy = 250;
+  R(cx-150, 60, 300, 40, '#243447');
+  R(cx-110, 100, 220, 46, '#31485f');
+  for (let i=0;i<6;i++) R(cx-110 + i*44, 100, 8, 46, '#1d2c3b');
+  ctx.fillStyle = '#0e1622'; ctx.beginPath(); ctx.ellipse(cx, 160, 88, 26, 0, 0, Math.PI*2); ctx.fill();
+  // bagliore
+  const glow = 0.35 + 0.2*Math.sin(t*4);
+  const g = ctx.createRadialGradient(cx, 160, 6, cx, 160, 120);
+  g.addColorStop(0, 'rgba(255,190,61,' + (0.5*glow+0.25) + ')');
+  g.addColorStop(1, 'rgba(255,190,61,0)');
+  ctx.fillStyle = g; ctx.fillRect(cx-130, 130, 260, 200);
+  for (let i=0;i<5;i++) R(cx-70 + i*30, 80, 6, 6, (Math.sin(t*3+i)>0)?'#ffbe3d':'#3a2c12');
+}
+function drawBarrels(){
+  [[90,500],[135,520],[80,555]].forEach(function(p){
+    R(p[0]-16, p[1]-22, 32, 44, '#b23a48'); R(p[0]-16, p[1]-8, 32, 5, '#7d2530'); R(p[0]-16, p[1]+8, 32, 5, '#7d2530');
+  });
+}
+
+/* -------- disegno stanze -------- */
+function drawObjects(roomIdx, t){
+  const room = ROOMS[roomIdx];
+  room.objects.forEach(function(o){
+    switch (o.id){
+      case 'pannello': drawPannello(o, t); break;
+      case 'armadietto': drawArmadietto(o, t); break;
+      case 'drone': drawDroneObj(o, t); break;
+      case 'porta0': drawDoor(o, has('chiave_lab'), t); break;
+      case 'porta1': drawDoor(o, has('pass_hangar'), t); break;
+      case 'porta2': drawDoor(o, has('codice_console'), t); break;
+      case 'terminale_x': drawScreen(o, '#ffcf6b', 'vx = v·cos θ', t, state.solved.terminale_x); break;
+      case 'terminale_y': drawScreen(o, '#8fdcff', 'vy = v·sin θ', t, state.solved.terminale_y); break;
+      case 'cassetto': drawCassetto(o, t); break;
+      case 'versori': drawScreen(o, '#c9a6ff', 'î  ĵ', t, state.solved.versori); break;
+      case 'calibrazione': drawScreen(o, '#7dffb2', 'R = A + B', t, state.solved.calibrazione); break;
+    }
+    // evidenzia oggetto vicino
+    if (o.id === nearObjId){
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56,248,255,' + (0.55 + 0.4*Math.sin(t*6)).toFixed(2) + ')';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(Math.round(o.x-o.w/2-9), Math.round(o.y-o.h/2-9), o.w+18, o.h+18);
+      const label = '[E] ' + o.label;
+      ctx.font = '22px "VT323", monospace';
+      const tw = ctx.measureText(label).width + 22;
+      const ly = clamp(o.y - o.h/2 - 34, 22, H-40);
+      ctx.fillStyle = 'rgba(4,12,22,.9)';
+      roundRect(clamp(o.x - tw/2, 6, W-tw-6), ly-15, tw, 30, 8); ctx.fill();
+      ctx.strokeStyle = '#38f8ff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#dff9ff'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(label, clamp(o.x, tw/2+6, W-tw/2-6), ly+1);
+      ctx.restore();
+    }
+    if (state.solved[o.id] && ['pannello','drone','terminale_x','terminale_y','cassetto','versori','calibrazione'].includes(o.id)){
+      CTX_check(o);
+    }
+  });
+}
+function CTX_check(o){ TXT('✓', o.x + o.w/2 + 6, o.y - o.h/2 - 6, 26, '#45ff8a', 'center'); }
+
+function drawPlayer(t){
+  const x = Math.round(state.px), y = Math.round(state.py);
+  const bob = playerMoving ? Math.sin(t*13)*2 : 0;
+  const py = y + bob;
+  // ombra
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y+26, 20, 7, 0, 0, Math.PI*2); ctx.fill();
+  // zainetto
+  R(x-22, py-8, 9, 26, '#8a94a6');
+  R(x-22, py-2, 9, 5, '#5c6675');
+  // gambe
+  R(x-11, py+10, 8, 15, '#e8eef7'); R(x+3, py+10, 8, 15, '#e8eef7');
+  R(x-11, py+24, 8, 5, '#2b3a4d'); R(x+3, py+24, 8, 5, '#2b3a4d');
+  // corpo
+  R(x-13, py-10, 26, 22, '#eef3fa');
+  R(x-13, py-2, 26, 6, '#ff8a3d');
+  R(x-3, py-8, 6, 6, '#38f8ff');
+  // braccia
+  R(x-19, py-6, 6, 16, '#e8eef7'); R(x+13, py-6, 6, 16, '#e8eef7');
+  // casco
+  R(x-14, py-33, 28, 22, '#f4f8ff');
+  R(x-10, py-29, 20, 13, '#0f2a3a');
+  R(x-7, py-27, 14, 9, '#38f8ff');
+  R(x+4, py-27, 4, 4, '#bff9ff');
+  R(x+10, py-39, 3, 8, '#ffbe3d'); R(x+8, py-41, 7, 3, '#ffbe3d');
+}
+
+function drawRoomScene(idx, t){
+  if (idx === 0){
+    // Ponte: scuro, luci rosse d'emergenza
+    R(0,0,W,H,'#0b1726');
+    drawFloorTiles(26,26,W-26,H-26,'#0b1726','#0d1c2e',48);
+    // grate
+    for (let x=110; x<W-60; x+=160) R(x, 90, 70, 8, '#122438');
+    // pannelli a parete
+    R(60, 44, 200, 18, '#1a2c42'); R(700, 44, 200, 18, '#1a2c42');
+    for (let i=0;i<12;i++) R(72 + i*16, 48, 8, 8, (Math.sin(t*4+i)>0)?'#ff3b5c':'#3a1822');
+    for (let i=0;i<12;i++) R(712 + i*16, 48, 8, 8, (Math.sin(t*4+i+2)>0)?'#ffbe3d':'#3a2c12');
+    drawWalls('#16283e', '#24425c', 'rgba(255,40,60,' + (0.05 + 0.04*Math.sin(t*5)).toFixed(3) + ')');
+    // cavi
+    R(300, 56, 300, 4, '#20374f'); R(330, 62, 240, 4, '#1a2c42');
+    drawObjects(0, t);
+    drawPlayer(t);
+  } else if (idx === 1){
+    // Laboratorio: chiaro, tecnologico
+    R(0,0,W,H,'#c6d8ea');
+    drawFloorTiles(26,26,W-26,H-26,'#d3e2f1','#c6d8ea',60);
+    // luci a soffitto
+    for (let x=140; x<W-100; x+=220) { R(x, 34, 110, 10, '#f5fbff'); R(x-6, 28, 122, 4, '#9fb9d1'); }
+    // scrivanie centrale con ologramma
+    R(390, 290, 190, 70, '#8ea6bd'); R(400, 280, 170, 14, '#b8cbde');
+    ctx.globalAlpha = .8;
+    for (let i=0;i<5;i++){
+      const rr = 20 + i*12 + Math.sin(t*2 + i)*3;
+      ctx.strokeStyle = 'rgba(56,248,255,' + (0.55 - i*0.09) + ')'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(485, 250, rr, rr*0.32, 0, 0, Math.PI*2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // scaffali
+    R(56, 260, 20, 200, '#7f99b2'); R(890, 60, 18, 180, '#7f99b2');
+    drawWalls('#27486a', '#7fb2d6', null);
+    drawObjects(1, t);
+    drawPlayer(t);
+  } else if (idx === 2){
+    // Hangar: scuro con motore e strisce di pericolo
+    R(0,0,W,H,'#141a26');
+    drawFloorTiles(26,26,W-26,H-26,'#141a26','#10151f',60);
+    for (let x=30; x<W-30; x+=44){
+      R(x, 340, 22, 10, '#ffbe3d'); R(x+22, 340, 22, 10, '#1c1f27');
+      R(x, 560, 22, 10, '#ffbe3d'); R(x+22, 560, 22, 10, '#1c1f27');
+    }
+    R(40, 40, W-80, 8, '#2b3a4d');
+    drawEngine(t);
+    drawBarrels();
+    // casse
+    R(820, 460, 70, 60, '#3a4a5c'); R(830, 470, 50, 6, '#243140'); R(830, 490, 50, 6, '#243140');
+    R(760, 500, 50, 46, '#33465a'); R(768, 508, 34, 5, '#243140');
+    drawWalls('#1c2a3d', '#334c66', null);
+    drawObjects(2, t);
+    drawPlayer(t);
+  }
+}
+
+/* -------- console finale: visuale in prima persona -------- */
+function drawCockpit(t){
+  drawSpaceBg(t);
+  // oblò grande
+  ctx.save();
+  roundRect(110, 34, 740, 300, 26); ctx.clip();
+  ctx.fillStyle = '#03060f'; ctx.fillRect(110,34,740,300);
+  drawStars(t);
+  // Terra
+  const ex = 690, ey = 190, er = 78;
+  const g = ctx.createRadialGradient(ex-22, ey-22, 10, ex, ey, er);
+  g.addColorStop(0,'#7fd4ff'); g.addColorStop(0.55,'#1e7fd0'); g.addColorStop(1,'#0b2f57');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(70,200,120,.75)';
+  ctx.beginPath(); ctx.ellipse(ex-26, ey-20, 26, 14, 0.5, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(ex+18, ey+16, 20, 26, -0.3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(ex-16, ey+28, 12, 8, 0.2, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = 'rgba(140,220,255,.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI*2); ctx.stroke();
+  ctx.restore();
+  // cornice oblò
+  ctx.strokeStyle = '#2c6e9b'; ctx.lineWidth = 10; roundRect(110,34,740,300,26); ctx.stroke();
+  ctx.strokeStyle = '#0d1c2e'; ctx.lineWidth = 4; roundRect(118,42,724,284,20); ctx.stroke();
+  TXT('CABINA DI COMANDO — RIENTRO', 480, 54, 17, '#7fe9ff', 'center', 'Press Start 2P');
+  // pannello strumenti
+  R(0, 346, W, 254, '#0c1a2c');
+  R(0, 346, W, 6, '#2c6e9b');
+  // quadranti sinistra
+  for (let i=0;i<2;i++){
+    const cx = 120 + i*130, cy = 430;
+    ctx.fillStyle = '#06101c'; ctx.beginPath(); ctx.arc(cx, cy, 46, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#2c6e9b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, 46, 0, Math.PI*2); ctx.stroke();
+    const ang = -Math.PI*0.75 + (0.5 + 0.5*Math.sin(t*1.3 + i)) * Math.PI*1.5;
+    arrow(cx, cy, cx + Math.cos(ang)*34, cy + Math.sin(ang)*34, i===0 ? '#45ff8a' : '#ffbe3d', 3, 8);
+    for (let k=0;k<8;k++){ const a2 = -Math.PI*0.75 + k*Math.PI*1.5/7; ctx.fillStyle='#9fc2dd'; ctx.fillRect(cx+Math.cos(a2)*39-1, cy+Math.sin(a2)*39-1, 2, 2); }
+  }
+  // leve e pulsanti a destra
+  for (let i=0;i<5;i++){
+    const bx = 690 + i*46, by = 400;
+    R(bx-16, by-16, 32, 32, ['#ff3b5c','#45ff8a','#38f8ff','#ffbe3d','#b388ff'][i]);
+    R(bx-10, by-10, 20, 20, 'rgba(0,0,0,.25)');
+  }
+  for (let i=0;i<4;i++){
+    const x = 660 + i*60;
+    R(x-3, 452, 6, 60, '#1d3349');
+    R(x-9, 452 + Math.round(20 + 14*Math.sin(t*2+i)), 18, 12, '#ffbe3d');
+  }
+  // strisce
+  for (let x=30; x<W-30; x+=40){ R(x, 574, 20, 8, '#ffbe3d'); R(x+20, 574, 20, 8, '#1c2532'); }
+  TXT('Dati di rotta richiesti: R = A + B', 480, 568, 20, '#8fb3cc', 'center');
+}
+
+/* =========================================================================
+   INPUT & INTERACTION
+   ========================================================================= */
+function canvasPoint(ev){
+  const r = canvas.getBoundingClientRect();
+  return { x: (ev.clientX - r.left) * (W / r.width), y: (ev.clientY - r.top) * (H / r.height) };
+}
+function findNear(){
+  const room = ROOMS[state.room];
+  if (!room || !room.objects) return null;
+  let best = null, bd = 1e9;
+  room.objects.forEach(function(o){
+    const d = Math.hypot(state.px - o.x, state.py - o.y);
+    if (d < o.r && d < bd){ bd = d; best = o; }
+  });
+  return best;
+}
+canvas.addEventListener('pointerdown', function(ev){
+  if (!state.started || state.room === 3 || anim) return;
+  if (!overlay.classList.contains('hidden')) return;
+  const p = canvasPoint(ev);
+  const room = ROOMS[state.room];
+  let clicked = null;
+  room.objects.forEach(function(o){
+    if (p.x > o.x - o.w/2 - 14 && p.x < o.x + o.w/2 + 14 && p.y > o.y - o.h/2 - 14 && p.y < o.y + o.h/2 + 14) clicked = o;
+  });
+  keys.up = keys.down = keys.left = keys.right = false;
+  if (clicked){
+    const ang = Math.atan2(state.py - clicked.y, state.px - clicked.x);
+    const stop = Math.min(clicked.r * 0.5, 70);
+    playerTarget = {
+      x: clamp(clicked.x + Math.cos(ang) * stop, 60, 880),
+      y: clamp(clicked.y + Math.sin(ang) * stop, 70, 548)
+    };
+    pendingObjId = clicked.id;
+    sfx('click');
+  } else {
+    playerTarget = { x: clamp(p.x, 60, 880), y: clamp(p.y, 70, 548) };
+    pendingObjId = null;
+  }
+});
+
+window.addEventListener('keydown', function(e){
+  if (e.key === 'Escape'){
+    if (!overlay.classList.contains('hidden') && overlayClosable) closeModal();
+    return;
+  }
+  const tag = (e.target && e.target.tagName) ? e.target.tagName : '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (!overlay.classList.contains('hidden')) return;
+  if (!state.started || state.room === 3 || anim) return;
+  const k = e.key.toLowerCase();
+  if (k === 'arrowup' || k === 'w'){ keys.up = true; e.preventDefault(); }
+  else if (k === 'arrowdown' || k === 's'){ keys.down = true; e.preventDefault(); }
+  else if (k === 'arrowleft' || k === 'a'){ keys.left = true; e.preventDefault(); }
+  else if (k === 'arrowright' || k === 'd'){ keys.right = true; e.preventDefault(); }
+  else if (k === 'e' || k === ' ' || e.code === 'Space'){ e.preventDefault(); tryInteract(); }
+});
+window.addEventListener('keyup', function(e){
+  const k = e.key.toLowerCase();
+  if (k === 'arrowup' || k === 'w') keys.up = false;
+  else if (k === 'arrowdown' || k === 's') keys.down = false;
+  else if (k === 'arrowleft' || k === 'a') keys.left = false;
+  else if (k === 'arrowright' || k === 'd') keys.right = false;
+});
+window.addEventListener('blur', function(){ keys.up = keys.down = keys.left = keys.right = false; });
+
+$$('#dpad button').forEach(function(btn){
+  const dir = btn.dataset.dir;
+  const on = function(ev){ ev.preventDefault(); keys[dir] = true; };
+  const off = function(ev){ ev.preventDefault(); keys[dir] = false; };
+  btn.addEventListener('pointerdown', on);
+  btn.addEventListener('pointerup', off);
+  btn.addEventListener('pointerleave', off);
+  btn.addEventListener('pointercancel', off);
+});
+$('#btn-action').addEventListener('click', function(ev){ ev.preventDefault(); tryInteract(); });
+
+function tryInteract(){
+  if (!state.started || state.room === 3 || anim) return;
+  if (!overlay.classList.contains('hidden')) return;
+  const o = findNear();
+  if (o) interactWith(o.id);
+}
+function needDialog(html, hint){
+  dialog('🔒 Bloccato', '<p>' + html + '</p>' + (hint ? '<p class="muted">💡 ' + hint + '</p>' : ''), [{label:'Chiudi', cls:'ghost', fn:'closeModal()'}]);
+}
+function interactWith(id){
+  switch(id){
+    case 'pannello':
+      if (state.solved.pannello) return alreadySolved('Il Pannello di smistamento');
+      return openPannello();
+    case 'armadietto':
+      return dialog('🗄️ Armadietto', '<p>Dentro trovi un manuale di sopravvivenza, un thermos e una foto del Prof da giovane. Niente di utile per l\'avaria…</p>', [{label:'Chiudi', cls:'ghost', fn:'closeModal()'}]);
+    case 'drone':
+      if (state.solved.drone) return alreadySolved('Il Terminale del Drone');
+      return openDrone();
+    case 'porta0':
+      if (has('chiave_lab')) return goRoom(1);
+      return needDialog('La <b>porta stagna</b> è bloccata: serve la <b>Chiave del Laboratorio</b>.', 'Risolvi il Terminale del Drone per ottenerla.');
+    case 'terminale_x':
+      if (state.solved.terminale_x) return alreadySolved('Il Terminale orizzontale');
+      return openTerminaleX();
+    case 'terminale_y':
+      if (state.solved.terminale_y) return alreadySolved('Il Terminale verticale');
+      return openTerminaleY();
+    case 'cassetto':
+      if (state.solved.cassetto) return alreadySolved('Il Cassetto di sicurezza');
+      return openCassetto();
+    case 'porta1':
+      if (has('pass_hangar')) return goRoom(2);
+      return needDialog('Il passaggio verso l\'<b>Hangar Propulsori</b> richiede il <b>Pass</b>.', 'Aprilo dal Cassetto di sicurezza (ti serve il vettore scomposto, creato nello Zaino).');
+    case 'versori':
+      if (state.solved.versori) return alreadySolved('L\'Assemblatore dei versori');
+      return openVersori();
+    case 'calibrazione':
+      if (state.solved.calibrazione) return alreadySolved('Il Pannello di calibrazione');
+      return openCalibrazione();
+    case 'porta2':
+      if (has('codice_console')) return goRoom(3);
+      return needDialog('La porta della <b>cabina di comando</b> è sbarrata: serve il <b>Codice di Sblocco Console</b>.', 'Si ottiene risolvendo la Calibrazione Rotta.');
+  }
+}
+
+function goRoom(n){
+  state.room = n;
+  if (n < 3){
+    state.px = ROOMS[n].start.x; state.py = ROOMS[n].start.y;
+    playerTarget = null; pendingObjId = null; nearObjId = null; keys.up = keys.down = keys.left = keys.right = false;
+  }
+  fadeFlash = 1;
+  $('#console-ui').classList.toggle('hidden', n !== 3);
+  if (n === 3){ $('#c-rx').value = ''; $('#c-ry').value = ''; $('#c-rmod').value = ''; $('#btn-phone').classList.add('pulse'); }
+  save(); updateHUD(); sfx('door');
+  toast(n === 3 ? '🛸 Benvenuto in cabina di comando!' : '➡️ ' + (ROOMS[n] ? ROOMS[n].name : ''));
+}
+
+function syncScene(){
+  if (state.room < 3){
+    const R0 = ROOMS[state.room];
+    if (!isFinite(state.px) || !isFinite(state.py) || state.px <= 0 || state.py <= 0){ state.px = R0.start.x; state.py = R0.start.y; }
+  }
+  playerTarget = null; pendingObjId = null; nearObjId = null;
+  $('#console-ui').classList.toggle('hidden', state.room !== 3);
+  anim = null;
+  if (state.room === 3) $('#console-ui').classList.remove('hidden');
+  $('#btn-mute').innerHTML = '<span class="ic">' + (state.muted ? '🔇' : '🔊') + '</span>';
+  if (!state.solved || !Object.keys(state.solved).length) $('#btn-phone').classList.add('pulse');
+  updateHUD();
+}
+
+/* -------- update -------- */
+const SPEED = 235;
+function updatePlayer(dt){
+  let dx = 0, dy = 0;
+  if (keys.up) dy -= 1;
+  if (keys.down) dy += 1;
+  if (keys.left) dx -= 1;
+  if (keys.right) dx += 1;
+  if (dx !== 0 || dy !== 0){
+    playerTarget = null; pendingObjId = null;
+    const len = Math.hypot(dx, dy);
+    state.px = clamp(state.px + (dx/len) * SPEED * dt, 60, 880);
+    state.py = clamp(state.py + (dy/len) * SPEED * dt, 70, 548);
+    playerMoving = true;
+    stepSoundT -= dt;
+    if (stepSoundT <= 0){ sfx('step'); stepSoundT = 0.28; }
+  } else if (playerTarget){
+    const ddx = playerTarget.x - state.px, ddy = playerTarget.y - state.py;
+    const d = Math.hypot(ddx, ddy);
+    if (d < 5){
+      state.px = playerTarget.x; state.py = playerTarget.y; playerTarget = null; playerMoving = false;
+      if (pendingObjId){ const id = pendingObjId; pendingObjId = null; interactWith(id); }
+    } else {
+      state.px += (ddx/d) * SPEED * dt; state.py += (ddy/d) * SPEED * dt;
+      playerMoving = true;
+      stepSoundT -= dt;
+      if (stepSoundT <= 0){ sfx('step'); stepSoundT = 0.28; }
+    }
+  } else playerMoving = false;
+  const near = findNear();
+  nearObjId = near ? near.id : null;
+}
+let autoSaveT = 1.5;
+function update(dt, t){
+  gameT = t;
+  updateParticles(dt);
+  if (fadeFlash > 0) fadeFlash = Math.max(0, fadeFlash - dt * 2.5);
+  if (!state.started) return;
+  autoSaveT -= dt;
+  if (autoSaveT <= 0){ autoSaveT = 1.5; if (state.room < 3) save(); }
+  if (anim){ updateAnim(dt, t); return; }
+  if (state.room < 3 && overlay.classList.contains('hidden')){
+    updatePlayer(dt);
+    // scintille d'avaria nel Ponte
+    if (state.room === 0 && Math.random() < dt * 3){
+      spawnParticle({ x: rand(120, 250), y: rand(150, 240), vx: rand(-60,60), vy: rand(-90,-10), g: 160, life: rand(.3,.7), maxLife:.7, c: Math.random()<.5?'#ffbe3d':'#ff5b78', s: 3 });
+    }
+  }
+}
+function loop(ts){
+  const t = ts / 1000;
+  const dt = Math.min(0.05, (ts - loop.last) / 1000 || 0.016);
+  loop.last = ts;
+  update(dt, t);
+  render(t);
+  requestAnimationFrame(loop);
+}
+loop.last = 0;
+
+/* -------- render -------- */
+function render(t){
+  ctx.clearRect(0, 0, W, H);
+  if (!state.started){ drawSpaceBg(t); return; }
+  if (state.room === 3){
+    if (anim && anim.type === 'explosion') drawExplosion(t);
+    else if (anim && anim.type === 'landing') drawLanding(t);
+    else drawCockpit(t);
+  } else {
+    drawRoomScene(state.room, t);
+    drawParticles();
+  }
+  if (fadeFlash > 0){ ctx.fillStyle = 'rgba(230,250,255,' + (fadeFlash * 0.55).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
+  if (state.room < 3 && state.started && overlay.classList.contains('hidden') && !anim){
+    // piccolo suggerimento di comando in alto
+    ctx.fillStyle = 'rgba(4,10,20,.72)'; roundRect(220, 1, 520, 23, 8); ctx.fill();
+    TXT('Frecce/WASD: muovi · E: interagisci · tocca un oggetto', 480, 13, 16, '#9fc2dd', 'center');
+  }
+}
+
+/* =========================================================================
+   ENIGMI
+   ========================================================================= */
+
+/* -------- 1) Pannello di smistamento energia -------- */
+const GRANDEZZE = [
+  { n:'Forza', v:true }, { n:'Temperatura', v:false }, { n:'Velocità', v:true }, { n:'Massa', v:false },
+  { n:'Spostamento', v:true }, { n:'Tempo', v:false }, { n:'Accelerazione', v:true }, { n:'Energia', v:false }
+];
+let pannChoices = [];
+function openPannello(){
+  pannChoices = GRANDEZZE.map(function(){ return null; });
+  openModal(
+    '<h2>⚡ Pannello di smistamento energia</h2>' +
+    '<p>Il Ponte è in tilt: per ripristinare la corrente devi classificare ogni grandezza fisica come <b>scalare</b> o <b>vettoriale</b>.</p>' +
+    '<div id="pann-list">' + GRANDEZZE.map(function(g,i){
+      return '<div class="qty-row" id="pann-row-' + i + '"><div class="nm">' + g.n + '</div>' +
+        '<div class="seg"><button id="pann-s-' + i + '" onclick="pannSet(' + i + ',false)">Scalare</button>' +
+        '<button id="pann-v-' + i + '" onclick="pannSet(' + i + ',true)">Vettore</button></div></div>';
+    }).join('') + '</div>' +
+    '<div class="feedback" id="pann-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button>' +
+    '<button class="btn primary" onclick="pannVerify()">Verifica</button></div>'
+  );
+}
+function pannSet(i, isVec){
+  pannChoices[i] = isVec;
+  const s = $('#pann-s-' + i), v = $('#pann-v-' + i);
+  if (s) s.className = (isVec === false) ? 'on-s' : '';
+  if (v) v.className = (isVec === true) ? 'on-v' : '';
+  sfx('click');
+}
+function pannVerify(){
+  const fb = $('#pann-fb');
+  if (pannChoices.some(function(c){ return c === null; })){
+    fb.className = 'feedback bad'; fb.textContent = 'Classifica tutte le grandezze prima di verificare!'; return;
+  }
+  let wrong = 0;
+  GRANDEZZE.forEach(function(g,i){
+    const row = $('#pann-row-' + i), ok = (pannChoices[i] === g.v);
+    if (row){ row.classList.toggle('wrong', !ok); row.classList.toggle('good', ok); }
+    if (!ok) wrong++;
+  });
+  if (wrong){
+    fb.className = 'feedback bad';
+    fb.textContent = '❌ ' + wrong + ' classificazione/i errata/e: chiediti se serve conoscere una direzione e un verso!';
+    addError(); return;
+  }
+  fb.className = 'feedback good';
+  fb.textContent = '✅ Energia ripristinata! Ottieni il Badge Freccia Orientata.';
+  markSolved('pannello', 100); addItem('badge_freccia'); sfx('ok');
+  setTimeout(function(){
+    dialog('🧭 Badge ottenuto!', '<p><b>Badge Freccia Orientata</b> aggiunto allo zaino.</p><p>Ricorda: un vettore ha <b>modulo</b>, <b>direzione</b> e <b>verso</b>; uno scalare ha solo un valore numerico con la sua unità di misura.</p>', [{ label:'Continua', cls:'primary', fn:'closeModal()' }]);
+  }, 650);
+}
+
+/* -------- 2) Terminale del Drone: punta-coda -------- */
+let droneState = null;
+function openDrone(){
+  droneState = {
+    S:{x:1,y:1}, T:{x:6,y:5}, A:{x:3,y:2}, B:{x:4,y:5},
+    cell:50, ox:40, oy:370, drag:null
+  };
+  openModal(
+    '<h2>🛰️ Terminale del Drone — metodo punta-coda</h2>' +
+    '<p>Trascina la <b>punta del vettore A</b> (azzurro) e poi la <b>punta del vettore B</b> (rosa, che parte dalla punta di A!) per portare il drone dal punto <b>S</b> al generatore <b>G</b>. Ogni quadretto = 1 unità.</p>' +
+    '<div class="puz-canvas-wrap"><canvas id="drone-canvas" width="620" height="410" style="background:#06101c;cursor:pointer;touch-action:none"></canvas></div>' +
+    '<div class="legend"><span><b style="color:#38f8ff">A</b> parte da S</span><span><b style="color:#ff5b9e">B</b> parte dalla punta di A</span><span><b style="color:#ffbe3d">R = A + B</b> va da S alla punta di B</span></div>' +
+    '<div class="feedback" id="drone-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button>' +
+    '<button class="btn primary" onclick="droneVerify()">Verifica rotta</button></div>'
+  );
+  setupDroneCanvas();
+}
+function setupDroneCanvas(){
+  const cv = $('#drone-canvas');
+  if (!cv || !droneState) return;
+  const ds = droneState;
+  ds.g2p = function(p){ return { x: ds.ox + p.x * ds.cell, y: ds.oy - p.y * ds.cell }; };
+  ds.p2g = function(px, py){
+    return { x: clamp(Math.round((px - ds.ox) / ds.cell), 0, 11), y: clamp(Math.round((ds.oy - py) / ds.cell), 0, 7) };
+  };
+  function evPt(ev){
+    const r = cv.getBoundingClientRect();
+    const rw = r.width || cv.width, rh = r.height || cv.height;
+    return { x: (ev.clientX - r.left) * (cv.width / rw), y: (ev.clientY - r.top) * (cv.height / rh) };
+  }
+  cv.addEventListener('pointerdown', function(ev){
+    if (!document.body.contains(cv)) return;
+    ev.preventDefault();
+    const pt = evPt(ev);
+    const a = ds.g2p(ds.A), b = ds.g2p(ds.B);
+    const da = Math.hypot(pt.x - a.x, pt.y - a.y), db = Math.hypot(pt.x - b.x, pt.y - b.y);
+    if (da <= ds.cell * 0.9 && da <= db) ds.drag = 'A';
+    else if (db <= ds.cell * 0.9) ds.drag = 'B';
+    else ds.drag = null;
+    if (ds.drag && cv.setPointerCapture){ try { cv.setPointerCapture(ev.pointerId); } catch(e){} }
+    drawDronePuzzle();
+  });
+  cv.addEventListener('pointermove', function(ev){
+    if (!ds.drag) return;
+    const pt = evPt(ev);
+    const g = ds.p2g(pt.x, pt.y);
+    if (ds.drag === 'A') ds.A = g; else ds.B = g;
+    drawDronePuzzle();
+  });
+  cv.addEventListener('pointerup', function(){ ds.drag = null; });
+  cv.addEventListener('pointercancel', function(){ ds.drag = null; });
+  drawDronePuzzle();
+}
+function drawDronePuzzle(){
+  const ds = droneState; const cv = $('#drone-canvas');
+  if (!ds || !cv) return;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#06101c'; c.fillRect(0, 0, 620, 410);
+  // griglia
+  for (let x = 0; x <= 11; x++){
+    const p = ds.g2p({x:x, y:0});
+    c.strokeStyle = x === 0 ? '#3b6e99' : '#17324a'; c.lineWidth = x === 0 ? 2 : 1;
+    c.beginPath(); c.moveTo(p.x + 0.5, ds.g2p({x:0,y:7}).y); c.lineTo(p.x + 0.5, ds.g2p({x:0,y:0}).y); c.stroke();
+    if (x % 1 === 0) { c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace'; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(x), p.x, ds.oy + 6); }
+  }
+  for (let y = 0; y <= 7; y++){
+    const p = ds.g2p({x:0, y:y});
+    c.strokeStyle = y === 0 ? '#3b6e99' : '#17324a'; c.lineWidth = y === 0 ? 2 : 1;
+    c.beginPath(); c.moveTo(ds.g2p({x:0,y:0}).x, p.y + 0.5); c.lineTo(ds.g2p({x:11,y:0}).x, p.y + 0.5); c.stroke();
+    c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(y), ds.g2p({x:0,y:0}).x - 8, p.y);
+  }
+  // punti S e G
+  const S = ds.g2p(ds.S), G = ds.g2p(ds.T), Ap = ds.g2p(ds.A), Bp = ds.g2p(ds.B);
+  c.fillStyle = '#38f8ff'; c.fillRect(S.x - 8, S.y - 8, 16, 16);
+  c.fillStyle = '#02131e'; c.font = 'bold 13px "VT323", monospace'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('S', S.x, S.y + 1);
+  // generatore G
+  c.fillStyle = '#45ff8a'; c.beginPath(); c.arc(G.x, G.y, 13, 0, Math.PI*2); c.fill();
+  c.fillStyle = '#053018'; c.fillText('G', G.x, G.y + 1);
+  c.strokeStyle = 'rgba(69,255,138,.55)'; c.lineWidth = 2; c.setLineDash([5,4]); c.beginPath(); c.arc(G.x, G.y, 20 + 4*Math.sin(gameT*4), 0, Math.PI*2); c.stroke(); c.setLineDash([]);
+  // risultante R (tratteggiata)
+  c.save(); c.strokeStyle = 'rgba(255,190,61,.75)'; c.lineWidth = 3; c.setLineDash([9,6]);
+  c.beginPath(); c.moveTo(S.x, S.y); c.lineTo(Bp.x, Bp.y); c.stroke(); c.setLineDash([]);
+  // freccia R
+  arrow(S.x, S.y, Bp.x, Bp.y, 'rgba(255,190,61,.85)', 3, 12, c);
+  c.restore();
+  // vettore A
+  arrow(S.x, S.y, Ap.x, Ap.y, '#38f8ff', 5, 15, c);
+  // vettore B (punta-coda)
+  arrow(Ap.x, Ap.y, Bp.x, Bp.y, '#ff5b9e', 5, 15, c);
+  // maniglie
+  [[Ap, '#38f8ff'], [Bp, '#ff5b9e']].forEach(function(pair){
+    const p = pair[0]; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(p.x, p.y, 7, 0, Math.PI*2); c.fill();
+    c.strokeStyle = pair[1]; c.lineWidth = 3; c.stroke();
+  });
+  // etichette
+  c.font = 'bold 18px "VT323", monospace'; c.textAlign='center'; c.textBaseline='bottom';
+  c.fillStyle = '#38f8ff'; c.fillText('A', (S.x + Ap.x)/2, (S.y + Ap.y)/2 - 8);
+  c.fillStyle = '#ff5b9e'; c.fillText('B', (Ap.x + Bp.x)/2, (Ap.y + Bp.y)/2 - 8);
+  c.fillStyle = '#ffbe3d'; c.fillText('R', (S.x + Bp.x)/2 + 14, (S.y + Bp.y)/2 - 8);
+  c.font = '14px "VT323", monospace'; c.textAlign='left'; c.textBaseline='bottom';
+  c.fillStyle = '#9fc2dd';
+  c.fillText('A = (' + ds.A.x + '; ' + ds.A.y + ')', 10, 402);
+  c.textAlign='right'; c.fillText('B = (' + ds.B.x + '; ' + ds.B.y + ')', 610, 402);
+}
+function droneVerify(){
+  const ds = droneState; const fb = $('#drone-fb');
+  if (!ds || !fb) return;
+  if (ds.A.x === 3 && ds.A.y === 4 && ds.B.x === 6 && ds.B.y === 5){
+    fb.className = 'feedback good';
+    fb.textContent = '✅ Rotta corretta! A = (2;3) e B = (3;1): S + A + B = (1;1) + (2;3) + (3;1) = (6;5).';
+    markSolved('drone', 150); addItem('righello'); addItem('chiave_lab'); sfx('ok');
+    setTimeout(function(){
+      dialog('🛰️ Rotta tracciata!', '<p>Il drone raggiunge il generatore: avaria del Ponte rientrata!</p><p>Nello zaino hai ottenuto il <b>Righello/Goniometro Vettoriale</b> e la <b>Chiave del Laboratorio</b>.</p><p>Ora puoi aprire la <b>porta stagna</b> e passare al Laboratorio.</p>', [{ label:'Continua', cls:'primary', fn:'closeModal()' }]);
+    }, 700);
+  } else {
+    fb.className = 'feedback bad';
+    fb.textContent = '❌ Il drone non arriva al generatore! Ricorda il metodo punta-coda: A parte da S, B parte dalla punta di A e la somma va da S alla punta di B.';
+    addError();
+  }
+}
+
+/* -------- 3-4) Terminali componenti x / y -------- */
+function openTerminaleX(){
+  openModal(
+    '<h2>📈 Terminale Orizzontale — asse x</h2>' +
+    '<p>Un vettore velocità ha modulo $v = 10$ e forma un angolo $\\theta = 30^\\circ$ con l\'asse $x$.</p>' +
+    '<p>Quale formula usi per calcolare la componente <b>orizzontale</b> $v_x$?</p>' +
+    '<button class="opt-btn" onclick="txChoose(0)">$v_x = v\\sin\\theta = 10\\sin 30^\\circ = 5$</button>' +
+    '<button class="opt-btn" onclick="txChoose(1)">$v_x = v\\cos\\theta = 10\\cos 30^\\circ = 5\\sqrt3 \\approx 8{,}66$</button>' +
+    '<div class="feedback" id="tx-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button></div>'
+  );
+}
+function txChoose(i){
+  const fb = $('#tx-fb'); if (!fb) return;
+  if (i === 1){
+    fb.className = 'feedback good'; fb.textContent = '✅ Esatto! La componente orizzontale usa il coseno: v_x = v cos θ ≈ 8,66.';
+    markSolved('terminale_x', 100); addItem('comp_vx'); sfx('ok');
+    setTimeout(function(){
+      dialog('➡️ Componente vₓ ottenuta!', '<p>Hai aggiunto <b>Componente vₓ</b> allo zaino.</p><p>$v_x = v\\cos\\theta$: il cateto <i>adiacente</i> all\'angolo si trova con il coseno. Il seno, invece, dà la componente verticale.</p>', [{ label:'Continua', cls:'primary', fn:'closeModal()' }]);
+    }, 650);
+  } else {
+    fb.className = 'feedback bad'; fb.textContent = '❌ No! Il seno ti dà la proiezione sull\'asse y (verticale), non su x. Riprova!';
+    addError();
+  }
+}
+function openTerminaleY(){
+  openModal(
+    '<h2>📉 Terminale Verticale — asse y</h2>' +
+    '<p>Stesso vettore: modulo $v = 10$, angolo $\\theta = 30^\\circ$ con l\'asse $x$.</p>' +
+    '<p>Quale formula usi per calcolare la componente <b>verticale</b> $v_y$?</p>' +
+    '<button class="opt-btn" onclick="tyChoose(0)">$v_y = v\\sin\\theta = 10\\sin 30^\\circ = 5$</button>' +
+    '<button class="opt-btn" onclick="tyChoose(1)">$v_y = v\\cos\\theta = 10\\cos 30^\\circ = 5\\sqrt3 \\approx 8{,}66$</button>' +
+    '<div class="feedback" id="ty-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button></div>'
+  );
+}
+function tyChoose(i){
+  const fb = $('#ty-fb'); if (!fb) return;
+  if (i === 0){
+    fb.className = 'feedback good'; fb.textContent = '✅ Esatto! La componente verticale usa il seno: v_y = v sin θ = 5.';
+    markSolved('terminale_y', 100); addItem('comp_vy'); sfx('ok');
+    setTimeout(function(){
+      dialog('⬆️ Componente v_y ottenuta!', '<p>Hai aggiunto <b>Componente v_y</b> allo zaino.</p><p>$v_y = v\\sin\\theta$: il cateto <i>opposto</i> all\'angolo si trova con il seno.</p><p>Ora hai entrambe le componenti: prova a combinarle nello zaino!</p>', [{ label:'Continua', cls:'primary', fn:'closeModal()' }]);
+    }, 650);
+  } else {
+    fb.className = 'feedback bad'; fb.textContent = '❌ No! Il coseno ti dà la proiezione sull\'asse x (orizzontale). Riprova!';
+    addError();
+  }
+}
+
+/* -------- 5) Cassetto di sicurezza -------- */
+function openCassetto(){
+  if (!has('vettore')){
+    return dialog('🔒 Cassetto di sicurezza', '<p>Sul display lampeggia: <b>«INSERIRE VETTORE SCOMPOSTO»</b>.</p><p>Ti manca qualcosa: apri lo <b>Zaino</b> e <b>combina</b> le componenti $v_x$ e $v_y$ per ottenere il vettore scomposto.</p>',
+      [{ label:'Apri zaino', cls:'primary', fn:'openInventory()' }, { label:'Chiudi', cls:'ghost', fn:'closeModal()' }]);
+  }
+  openModal(
+    '<h2>🗄️ Cassetto di sicurezza</h2>' +
+    '<p>Hai inserito il vettore scomposto con componenti $v_x \\approx 8{,}66$ e $v_y = 5$.</p>' +
+    '<p>Il sistema chiede il <b>modulo</b> del vettore: inserisci il valore e premi «Apri cassetto».</p>' +
+    '<div class="row"><div class="field" style="max-width:220px"><label>Modulo |v|</label><input type="number" id="cassetto-mod" step="any" inputmode="decimal" placeholder="?"></div></div>' +
+    '<div class="feedback" id="cassetto-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button><button class="btn primary" onclick="cassettoVerify()">Apri cassetto</button></div>'
+  );
+}
+function cassettoVerify(){
+  const fb = $('#cassetto-fb'); const inp = $('#cassetto-mod');
+  if (!fb || !inp) return;
+  const val = parseFloat(inp.value);
+  if (isNaN(val)){ fb.className = 'feedback bad'; fb.textContent = 'Inserisci un numero.'; return; }
+  if (Math.abs(val - 10) < 0.01){
+    fb.className = 'feedback good'; fb.textContent = '✅ Modulo corretto: |v| = 10! Il cassetto si apre…';
+    markSolved('cassetto', 100); addItem('prisma'); addItem('pass_hangar'); sfx('ok');
+    setTimeout(function(){
+      dialog('🔺 Cassetto aperto!', '<p>Dentro trovi il <b>Prisma sin/cos</b> e il <b>Pass per l\'Hangar Propulsori</b>.</p><p>Verifica: $|\\vec v|=\\sqrt{v_x^2+v_y^2}=\\sqrt{8{,}66^2+5^2}=\\sqrt{75+25}=10$.</p>', [{ label:'Continua', cls:'primary', fn:'closeModal()' }]);
+    }, 650);
+  } else {
+    fb.className = 'feedback bad';
+    fb.textContent = '❌ Non è il modulo giusto. Usa Pitagora: |v| = √(v_x² + v_y²).';
+    addError();
+  }
+}
+
+/* -------- 6) Assemblatore dei versori -------- */
+function openVersori(){
+  openModal(
+    '<h2>🧭 Assemblatore dei Versori</h2>' +
+    '<p>Per calibrare i propulsori ausiliari, scrivi il vettore di componenti $v_x = 3$, $v_y = -2$ usando i versori $\\hat i$ e $\\hat j$.</p>' +
+    '<button class="opt-btn" onclick="versoriChoose(0)">$3\\hat i + 2\\hat j$</button>' +
+    '<button class="opt-btn" onclick="versoriChoose(1)">$-2\\hat i + 3\\hat j$</button>' +
+    '<button class="opt-btn" onclick="versoriChoose(2)">$3\\hat i - 2\\hat j$</button>' +
+    '<button class="opt-btn" onclick="versoriChoose(3)">$2\\hat i - 3\\hat j$</button>' +
+    '<div class="feedback" id="vers-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button></div>'
+  );
+}
+function versoriChoose(i){
+  const fb = $('#vers-fb'); if (!fb) return;
+  if (i === 2){
+    fb.className = 'feedback good'; fb.textContent = '✅ Perfetto! $\\vec v = 3\\hat i - 2\\hat j$.';
+    markSolved('versori', 100); addItem('i_hat'); addItem('j_hat'); sfx('ok');
+    setTimeout(function(){
+      dialog('🧭 Versori calibrati!', '<p>Hai aggiunto <b>Versore î</b> e <b>Versore ĵ</b> allo zaino.</p><p>Il coefficiente di $\\hat i$ è la componente $x$ ($3$), quello di $\\hat j$ è la componente $y$ ($-2$, col suo segno!).</p>', [{ label:'Continua', cls:'primary', fn:'closeModal()' }]);
+    }, 650);
+  } else {
+    fb.className = 'feedback bad'; fb.textContent = '❌ Non è la combinazione giusta: il coefficiente di î è v_x = 3, quello di ĵ è v_y = −2 (attenzione al segno!).';
+    addError();
+  }
+}
+
+/* -------- 7) Calibrazione Rotta (somma per componenti) -------- */
+function openCalibrazione(){
+  openModal(
+    '<h2>🎯 Calibrazione Rotta — somma per componenti</h2>' +
+    '<p>Spinta motore: $\\vec A = 5\\hat i + 1\\hat j$. Deviazione (vento solare): $\\vec B = -2\\hat i + 3\\hat j$.</p>' +
+    '<p>Calcola il vettore risultante $\\vec R = \\vec A + \\vec B$ e il suo modulo.</p>' +
+    '<div class="grid3">' +
+      '<div class="field"><label>R<sub>x</sub></label><input type="number" id="cal-rx" step="any" inputmode="decimal" placeholder="?"></div>' +
+      '<div class="field"><label>R<sub>y</sub></label><input type="number" id="cal-ry" step="any" inputmode="decimal" placeholder="?"></div>' +
+      '<div class="field"><label>|R|</label><input type="number" id="cal-rmod" step="any" inputmode="decimal" placeholder="?"></div>' +
+    '</div>' +
+    '<div class="feedback" id="cal-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button><button class="btn primary" onclick="calibraVerify()">Calibra</button></div>'
+  );
+}
+function calibraVerify(){
+  const fb = $('#cal-fb');
+  const rx = parseFloat($('#cal-rx').value), ry = parseFloat($('#cal-ry').value), rm = parseFloat($('#cal-rmod').value);
+  if (!fb) return;
+  if (isNaN(rx) || isNaN(ry) || isNaN(rm)){ fb.className = 'feedback bad'; fb.textContent = 'Compila tutti e tre i campi.'; return; }
+  if (Math.abs(rx - 3) < 0.01 && Math.abs(ry - 4) < 0.01 && Math.abs(rm - 5) < 0.01){
+    fb.className = 'feedback good';
+    fb.textContent = '✅ Rotta calibrata! R = 3î + 4ĵ, |R| = √(3²+4²) = 5.';
+    markSolved('calibrazione', 150); addItem('risultante'); addItem('codice_console'); sfx('ok');
+    setTimeout(function(){
+      dialog('🎉 Calibrazione completata!', '<p>Hai ottenuto il <b>Vettore Risultante R</b> e il <b>Codice di Sblocco Console</b>.</p><p>$\\vec R = 3\\hat i + 4\\hat j$, $|\\vec R|=\\sqrt{3^2+4^2}=5$.</p><p>La porta della <b>cabina di comando</b> è ora accessibile!</p>', [{ label:'Continua', cls:'primary', fn:'closeModal()' }]);
+    }, 650);
+  } else {
+    fb.className = 'feedback bad';
+    fb.textContent = '❌ Ricontrolla: somma le componenti x separatamente dalle y (attento ai segni: B_x = −2!), poi Pitagora per il modulo.';
+    addError();
+  }
+}
+
+/* =========================================================================
+   CONSOLE FINALE, ESPLOSIONE, ATTERRAGGIO, VITTORIA
+   ========================================================================= */
+function consoleClear(){
+  $('#c-rx').value = ''; $('#c-ry').value = ''; $('#c-rmod').value = '';
+  sfx('click');
+}
+function consoleGo(){
+  if (anim) return;
+  const rx = parseFloat($('#c-rx').value), ry = parseFloat($('#c-ry').value), rm = parseFloat($('#c-rmod').value);
+  if (isNaN(rx) || isNaN(ry) || isNaN(rm)){
+    toast('⚠️ Inserisci R_x, R_y e |R| prima di avviare il rientro!');
+    sfx('warn'); return;
+  }
+  if (Math.abs(rx - 3) < 0.01 && Math.abs(ry - 4) < 0.01 && Math.abs(rm - 5) < 0.01){
+    startLanding();
+  } else {
+    startExplosion();
+  }
+}
+function startExplosion(){
+  anim = { type:'explosion', t0: performance.now(), spawned:false, shown:false };
+  $('#console-ui').classList.add('hidden');
+  sfx('explode');
+  particles = [];
+  const cols = ['#ffbe3d','#ff5b3c','#ff3b5c','#fff2a8','#ffffff','#ff8a3d'];
+  for (let i=0;i<190;i++){
+    const a = rand(0, Math.PI*2), sp = rand(40, 560);
+    spawnParticle({ x:480, y:300, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, g:240, life:rand(.5,1.5), maxLife:1.5, c:cols[randi(0,cols.length-1)], s:rand(3,8) });
+  }
+  anim.t0 = performance.now();
+}
+function retryConsole(){
+  closeModal();
+  anim = null; particles = [];
+  $('#console-ui').classList.remove('hidden');
+  sfx('click');
+}
+function drawExplosion(t){
+  const elapsed = (performance.now() - anim.t0) / 1000;
+  const shake = elapsed < 1.2 ? 9 : 0;
+  ctx.save();
+  ctx.translate(rand(-shake, shake), rand(-shake, shake));
+  // cielo cockpit + terra
+  drawCockpit(t);
+  // flash
+  const fl = clamp(1.1 - elapsed, 0, 1);
+  ctx.fillStyle = 'rgba(255,' + Math.round(90 + 120 * fl) + ',20,' + (fl * 0.78).toFixed(3) + ')';
+  ctx.fillRect(-20, -20, W+40, H+40);
+  drawParticles();
+  if (elapsed < 0.8){
+    TXT('BOOM!', 480, 250, 46, 'rgba(255,255,220,' + clamp(1 - elapsed/0.8, 0, 1).toFixed(2) + ')', 'center', 'Press Start 2P');
+  }
+  ctx.restore();
+}
+function showExplosionProf(){
+  dialog('💥 BOOM! ...',
+    '<div class="phone-wrap" style="margin-top:6px"><div>' + PROF_SVG + '</div>' +
+    '<div class="phone-bubble">Ops! Un segno sbagliato in orbita fa un bel botto! 😅 Il Prof ti richiama: <b>«Riavvolgo la simulazione: controlla R<sub>x</sub>, R<sub>y</sub> e il modulo, poi riprova!»</b></div></div>' +
+    '<p class="muted" style="margin-top:8px">Nessun oggetto perso: lo zaino è ancora con te.</p>',
+    [{ label:'↺ Riavvolgi e riprova', cls:'primary', fn:'retryConsole()' }], { closable:false });
+}
+function startLanding(){
+  anim = { type:'landing', t0: performance.now(), spawned:false, shown:false, confettiT:0 };
+  $('#console-ui').classList.add('hidden');
+  addScore(200); save(); updateHUD();
+  sfx('win');
+  particles = [];
+}
+function showVictory(){
+  const solvedList = [
+    ['Pannello di smistamento (scalari/vettori)', state.solved.pannello],
+    ['Terminale del Drone (punta-coda)', state.solved.drone],
+    ['Terminale asse x (v_x)', state.solved.terminale_x],
+    ['Terminale asse y (v_y)', state.solved.terminale_y],
+    ['Cassetto di sicurezza (modulo)', state.solved.cassetto],
+    ['Assemblatore dei versori', state.solved.versori],
+    ['Calibrazione rotta (componenti)', state.solved.calibrazione]
+  ];
+  openModal(
+    '<div class="title-big">🏆 MISSIONE COMPIUTA!</div>' +
+    '<p class="center" style="font-family:var(--term);font-size:24px;color:var(--amber)">La navicella è atterrata sana e salva. Bentornato sulla Terra, comandante! 🌍</p>' +
+    '<div class="mbody mt12">' +
+      '<div class="stat-row"><span>Stanze superate</span><span>3 / 3</span></div>' +
+      '<div class="stat-row"><span>Errori commessi</span><span>' + state.errors + '</span></div>' +
+      '<div class="stat-row"><span>Aiuti chiesti al Prof</span><span>' + state.helps + '</span></div>' +
+      '<div class="stat-row"><span>Oggetti nello zaino</span><span>' + state.inv.length + ' / ' + Object.keys(ITEMS).length + '</span></div>' +
+      '<div class="stat-row"><span>Punteggio finale</span><span>' + state.score + ' pt</span></div>' +
+    '</div>' +
+    '<div class="mt12"><b>Obiettivi risolti:</b><ul>' + solvedList.map(function(s){ return '<li>' + (s[1] ? '✅ ' : '⬜ ') + s[0] + '</li>'; }).join('') + '</ul></div>' +
+    '<div class="mfoot"><button class="btn primary" onclick="downloadPDF()">📄 Scarica Passaporto della Missione (PDF)</button>' +
+    '<button class="btn ghost" onclick="closeVictory()">Ammira il panorama</button>' +
+    '<button class="btn danger" onclick="newGame()">🚀 Nuova Partita</button></div>',
+    { closable:false }
+  );
+}
+function closeVictory(){
+  closeModal();
+  anim = { type:'landing', t0: performance.now() - 5000, spawned:true, shown:true, confettiT: 0 };
+}
+function updateAnim(dt, t){
+  if (!anim) return;
+  const elapsed = (performance.now() - anim.t0) / 1000;
+  if (anim.type === 'explosion'){
+    if (elapsed > 1.55 && !anim.shown){ anim.shown = true; showExplosionProf(); }
+  } else if (anim.type === 'landing'){
+    if (elapsed > 1.2){
+      anim.confettiT -= dt;
+      if (anim.confettiT <= 0){
+        anim.confettiT = 0.06;
+        const cols = ['#ffbe3d','#38f8ff','#ff5b9e','#45ff8a','#b388ff','#ffffff'];
+        spawnParticle({ x:rand(0,W), y:rand(-30,20), vx:rand(-70,70), vy:rand(30,120), g:25, life:rand(2.2,4), maxLife:4, c:cols[randi(0,cols.length-1)], s:rand(3,6) });
+      }
+    }
+    if (elapsed > 2.8 && !anim.shown){ anim.shown = true; state.finished = true; save(); updateHUD(); showVictory(); }
+  }
+}
+function drawShip(cx, cy, sc, flame){
+  const w = 60*sc, h = 90*sc;
+  R(cx - w/2, cy - h/2, w, h*0.72, '#e8eef7');
+  R(cx - w/2 + 6*sc, cy - h/2 + 8*sc, w - 12*sc, h*0.3, '#0f2a3a');
+  R(cx - w/2 + 10*sc, cy - h/2 + 12*sc, w - 20*sc, h*0.2, '#38f8ff');
+  ctx.fillStyle = '#ff8a3d';
+  ctx.beginPath(); ctx.moveTo(cx - w/2, cy + h*0.14); ctx.lineTo(cx - w*0.86, cy + h*0.42); ctx.lineTo(cx - w/2 + 4*sc, cy + h*0.34); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(cx + w/2, cy + h*0.14); ctx.lineTo(cx + w*0.86, cy + h*0.42); ctx.lineTo(cx + w/2 - 4*sc, cy + h*0.34); ctx.fill();
+  R(cx - w/2 + 8*sc, cy - h/2 + h*0.5, w - 16*sc, 4*sc, '#ffbe3d');
+  if (flame){
+    const fl = rand(18, 36) * sc;
+    R(cx - 14*sc, cy + h*0.2, 28*sc, fl*0.6, '#ffbe3d');
+    R(cx - 8*sc, cy + h*0.2 + fl*0.5, 16*sc, fl*0.7, '#ff5b3c');
+    R(cx - 4*sc, cy + h*0.2 + fl*1.0, 8*sc, fl*0.5, '#fff2a8');
+  }
+}
+function drawLanding(t){
+  const elapsed = (performance.now() - anim.t0) / 1000;
+  if (elapsed < 1.35){
+    drawSpaceBg(t);
+    for (let i=0;i<44;i++){
+      const x = (i*97 + elapsed*900) % (W + 120) - 60;
+      ctx.fillStyle = 'rgba(160,220,255,.35)';
+      ctx.fillRect(x, (i*53) % H, 70, 2);
+    }
+    const k = clamp(elapsed / 1.35, 0, 1);
+    const er = 80 + k*280;
+    const g = ctx.createRadialGradient(480 - 40, 560 - 40, 10, 480, 560, er);
+    g.addColorStop(0, '#8fdcff'); g.addColorStop(.6, '#1e7fd0'); g.addColorStop(1, '#0b2f57');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(480, 570 + (1-k)*40, er, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(70,200,120,.7)';
+    ctx.beginPath(); ctx.ellipse(420, 570, 60, 26, .4, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(540, 610, 70, 30, -.3, 0, Math.PI*2); ctx.fill();
+    const sy = 360 - k*200;
+    drawShip(480, sy, 1.6, true);
+    TXT('RIENTRO ATMOSFERICO…', 480, 70, 20, '#9fd8ff', 'center', 'Press Start 2P');
+  } else {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#081226'); g.addColorStop(0.5, '#1b3a66');
+    g.addColorStop(0.52, '#2f6b3a'); g.addColorStop(1, '#1d4a28');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // stelle in alto
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 300); ctx.clip(); drawStars(t); ctx.restore();
+    // colline
+    ctx.fillStyle = '#173b2b'; ctx.beginPath();
+    ctx.moveTo(0, 345); ctx.lineTo(150, 255); ctx.lineTo(320, 330); ctx.lineTo(480, 265); ctx.lineTo(660, 340); ctx.lineTo(840, 275); ctx.lineTo(960, 345);
+    ctx.lineTo(960, 370); ctx.lineTo(0, 370); ctx.closePath(); ctx.fill();
+    // rampa
+    R(360, 430, 240, 16, '#5c6675'); R(382, 446, 196, 10, '#39424f');
+    // navicella atterrata
+    drawShip(480, 378, 1.9, false);
+    R(480 - 70, 400, 140, 8, '#9fb6cb');
+    // folla festosa
+    for (let i=0;i<14;i++){
+      const px = 42 + i*68 + (i%2)*12;
+      const py = 540 + Math.sin(t*8 + i) * 6;
+      R(px - 7, py - 12, 14, 18, ['#ffbe3d','#38f8ff','#ff5b9e','#45ff8a','#b388ff'][i%5]);
+      R(px - 5, py - 22, 10, 10, '#f2c49b');
+      R(px - 13, py - 24, 5, 12, '#f2c49b'); R(px + 8, py - 24, 5, 12, '#f2c49b');
+    }
+    drawParticles();
+    TXT('ATTERRAGGIO RIUSCITO!', 480, 60, 22, '#9bffc4', 'center', 'Press Start 2P');
+  }
+}
+
+/* =========================================================================
+   INIT
+   ========================================================================= */
+$('#btn-inv').addEventListener('click', function(){ openInventory(); });
+$('#btn-book').addEventListener('click', function(){ openBook(0); });
+$('#btn-phone').addEventListener('click', function(){ openPhone(); });
+$('#btn-menu').addEventListener('click', function(){ openMenu(); });
+$('#btn-mute').addEventListener('click', function(){ toggleMute(); });
+$('#c-go').addEventListener('click', consoleGo);
+$('#c-clear').addEventListener('click', consoleClear);
+['c-rx','c-ry','c-rmod'].forEach(function(id){
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); consoleGo(); } });
+});
+
+(function init(){
+  updateHUD();
+  showStart();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
