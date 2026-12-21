@@ -19,6 +19,14 @@ Sei un astronauta di ritorno verso la Terra dopo una missione tra le stelle. All
 - **Somma per componenti**: $\vec R=\vec A+\vec B$ (calibrazione rotta)
 - **Console finale** in prima persona: imposta $R_x$, $R_y$ e $|R|$ e avvia il rientro!
 
+### Enigmi bonus (6 prove extra)
+- **Vettori equipollenti**: riconosci modulo/direzione/verso uguali su punti diversi
+- **Moltiplicatore scalare**: posiziona $k\vec v$ sulla griglia ($k=3$)
+- **Bussola del quadrante**: modulo con Pitagora e quadrante dal segno delle componenti
+- **Sottrazione vettoriale**: posiziona $\vec D=\vec A-\vec B$ sulla griglia
+- **Pitagora spaziale**: raffica di 3 moduli da calcolare
+- **Trim di equilibrio**: trova $\vec C$ con $\vec A+\vec B+\vec C=\vec 0$
+
 ## Caratteristiche
 
 - Single file `index.html` (HTML5 + CSS3 + JavaScript vanilla + Canvas 2D), nessun backend

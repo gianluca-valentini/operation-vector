@@ -351,7 +351,13 @@ const ITEMS = {
   j_hat: { icon:'⬆️', name:'Versore ĵ', desc:'Versore dell\'asse $y$: modulo $1$, punta nel verso positivo di $y$. Si scrive $\\hat j$.' },
   base: { icon:'🧱', name:'Base ortonormale (î, ĵ)', desc:'I due versori $\\hat i$ e $\\hat j$, perpendicolari e di modulo $1$: ogni vettore del piano si scrive come $\\vec v = v_x\\hat i + v_y\\hat j$.' },
   risultante: { icon:'🌟', name:'Vettore Risultante R', desc:'Il risultato della calibrazione: $\\vec R = \\vec A + \\vec B = 3\\hat i + 4\\hat j$, con modulo $|\\vec R|=\\sqrt{3^2+4^2}=5$.' },
-  codice_console: { icon:'🔑', name:'Codice di Sblocco Console', desc:'Sblocca la porta della cabina di comando. Dati di rotta: $R_x=3$, $R_y=4$, $|\\vec R|=5$.' }
+  codice_console: { icon:'🔑', name:'Codice di Sblocco Console', desc:'Sblocca la porta della cabina di comando. Dati di rotta: $R_x=3$, $R_y=4$, $|\\vec R|=5$.' },
+  lente: { icon:'🔍', name:'Lente delle equipollenze', desc:'Due vettori sono <b>equipollenti</b> se hanno stesso modulo, stessa direzione e stesso verso (anche se applicati in punti diversi).' },
+  amplificatore: { icon:'✖️', name:'Moltiplicatore scalare', desc:'Moltiplicare un vettore per uno scalare $k$: $k\\vec v$ ha modulo $|k|\\cdot|\\vec v|$, stessa direzione; se $k>0$ stesso verso, se $k<0$ verso opposto. Es. $k=3$ su $(2;1)$ dà $(6;3)$.' },
+  bussola: { icon:'📡', name:'Bussola del quadrante', desc:'Il segno delle componenti dice il quadrante: $v_x=-4$, $v_y=3$ → modulo $5$, quadrante II.' },
+  opposto: { icon:'↩️', name:'Sottrazione vettoriale', desc:'$\\vec A-\\vec B=\\vec A+(-\\vec B)$: si sottraono le componenti. Con $\\vec A=(4;2)$, $\\vec B=(1;3)$: $\\vec D=(3;-1)$.' },
+  calcolatore: { icon:'🧮', name:'Calcolatore di moduli', desc:'$|\\vec v|=\\sqrt{v_x^2+v_y^2}$: $(3;4)\\to 5$, $(-6;8)\\to 10$, $(5;-12)\\to 13$.' },
+  equilibrio: { icon:'⚖️', name:'Trim di equilibrio', desc:'Se $\\vec A+\\vec B+\\vec C=\\vec 0$ il sistema è in equilibrio: $\\vec C=-(\\vec A+\\vec B)$. Con $\\vec A=(6;2)$, $\\vec B=(-2;5)$: $\\vec C=(-4;-7)$.' }
 };
 const RECIPES = [
   { a:'comp_vx', b:'comp_vy', out:'vettore', msg:'Componenti unite: ora hai il vettore scomposto!' },
@@ -385,6 +391,7 @@ const BOOK = [
 <p><b>Regola del parallelogramma:</b> se $\vec a$ e $\vec b$ hanno la stessa coda, la somma è la diagonale del parallelogramma che ha per lati $\vec a$ e $\vec b$.</p>
 <p>La somma vettoriale è <b>commutativa</b> ($\vec a+\vec b=\vec b+\vec a$) e <b>associativa</b>. <b>Attenzione:</b> in generale $|\vec a+\vec b|\ne |\vec a|+|\vec b|$ (vale solo se i vettori hanno la stessa direzione e lo stesso verso).</p>
 <p><b>Sottrazione:</b> $\vec a-\vec b=\vec a+(-\vec b)$: si somma ad $\vec a$ il vettore opposto di $\vec b$.</p>
+<p><b>Moltiplicazione per uno scalare:</b> $k\vec v$ ha la stessa direzione di $\vec v$, modulo $|k|\cdot|\vec v|$; se $k>0$ stesso verso, se $k<0$ verso opposto. In componenti: $k\vec v=(k v_x;\,k v_y)$ (es. $3\cdot(2;1)=(6;3)$).</p>
 `},
   { icon:'📐', title:'Componenti cartesiane', html: String.raw`
 <p>Un vettore nel piano può essere scomposto lungo i due assi cartesiani. Se ha modulo $v$ e forma un angolo $\theta$ con l'asse $x$:</p>
@@ -422,7 +429,13 @@ const HINTS = {
   versori: { l1:'I versori î e ĵ indicano le direzioni degli assi: il coefficiente di î è la componente x, quello di ĵ è la componente y.', l2:'$v_x=3$ e $v_y=-2$ si scrivono $3\\hat i - 2\\hat j$ (il segno segue la componente!).' },
   calibrazione: { l1:'Somma le componenti x con le x e le y con le y: poi Pitagora per il modulo.', l2:'$\\vec A=5\\hat i+1\\hat j$, $\\vec B=-2\\hat i+3\\hat j$: $R_x=5-2=3$, $R_y=1+3=4$, $|\\vec R|=\\sqrt{9+16}=5$.' },
   porta2: { l1:'La cabina di comando si apre con il codice che ottieni dalla calibrazione della rotta.', l2:'Completa il pannello di calibrazione: $R_x=3$, $R_y=4$, $|\\vec R|=5$.' },
-  console: { l1:'Sul display devi inserire il vettore risultante che hai trovato in Hangar: pensa alle sue componenti.', l2:'Inserisci $R_x=3$, $R_y=4$, $|\\vec R|=5$ e premi «AVVIA RIENTRO».' }
+  console: { l1:'Sul display devi inserire il vettore risultante che hai trovato in Hangar: pensa alle sue componenti.', l2:'Inserisci $R_x=3$, $R_y=4$, $|\\vec R|=5$ e premi «AVVIA RIENTRO».' },
+  equipollenti: { l1:'Equipollenti = stesso modulo, stessa direzione, stesso verso. Il punto di applicazione può cambiare: guarda lunghezza e freccia, non la posizione!', l2:'Sono equipollenti ad A i vettori 1 e 5: hanno gli stessi componenti (3;2). Il 2 è l\'opposto, il 3 e il 4 cambiano verso o direzione.' },
+  scalare: { l1:'Moltiplicare per k=3 significa triplicare il modulo mantenendo direzione e verso: k·(2;1) = (k·2; k·1).', l2:'k·v = 3·(2;1) = (6;3): la punta va in O + (6;3) = (1;1)+(6;3) = (7;4).' },
+  quadrante: { l1:'Il modulo è la lunghezza: Pitagora. Il segno delle componenti ti dice dove punta: v_x<0 e v_y>0 → secondo quadrante.', l2:'|v| = √((−4)² + 3²) = √25 = 5; x negativa e y positiva → quadrante II.' },
+  sottrazione: { l1:'A − B = A + (−B): sottrai le componenti con il loro segno. Poi posiziona la punta di D partendo da O.', l2:'A=(4;2), B=(1;3): D = (4−1; 2−3) = (3;−1). Con O=(2;3), la punta va in (2+3; 3−1) = (5;2).' },
+  modulo: { l1:'Pitagora: il modulo è la radice della somma dei quadrati delle componenti.', l2:'(3;4)→5 · (−6;8)→√(36+64)=10 · (5;−12)→√(25+144)=13.' },
+  equilibrio: { l1:'Per l\'equilibrio la somma vettoriale deve essere nulla: C_x = −(A_x+B_x), C_y = −(A_y+B_y).', l2:'A+B = (6−2; 2+5) = (4;7) → C = (−4; −7).' }
 };
 
 /* ------------------------------ HUD & OVERLAY HELPERS ------------------------------ */
@@ -577,17 +590,23 @@ function hintContext(){
   if (state.room === 0){
     if (!state.solved.pannello) return 'pannello';
     if (!state.solved.drone) return 'drone';
+    if (!state.solved.equipollenti) return 'equipollenti';
+    if (!state.solved.scalare) return 'scalare';
     return 'porta0';
   }
   if (state.room === 1){
     if (!state.solved.terminale_x) return 'terminale_x';
     if (!state.solved.terminale_y) return 'terminale_y';
     if (!state.solved.cassetto) return 'cassetto';
+    if (!state.solved.quadrante) return 'quadrante';
+    if (!state.solved.sottrazione) return 'sottrazione';
     return 'porta1';
   }
   if (state.room === 2){
     if (!state.solved.versori) return 'versori';
     if (!state.solved.calibrazione) return 'calibrazione';
+    if (!state.solved.modulo) return 'modulo';
+    if (!state.solved.equilibrio) return 'equilibrio';
     return 'porta2';
   }
   return 'console';
@@ -721,7 +740,10 @@ function downloadPDF(){
       pannello:'Pannello di smistamento (scalari/vettori)', drone:'Terminale del Drone (punta-coda)',
       terminale_x:'Terminale asse x (v_x)', terminale_y:'Terminale asse y (v_y)',
       cassetto:'Cassetto di sicurezza (modulo)', versori:'Assemblatore dei versori',
-      calibrazione:'Calibrazione rotta (somma componenti)'
+      calibrazione:'Calibrazione rotta (somma componenti)',
+      equipollenti:'Vettori equipollenti', scalare:'Moltiplicatore scalare',
+      quadrante:'Bussola del quadrante', sottrazione:'Sottrazione vettoriale',
+      modulo:'Pitagora spaziale (moduli)', equilibrio:'Trim di equilibrio'
     };
     let y = 20;
     doc.setFontSize(16); doc.setTextColor(20,90,160);
@@ -800,8 +822,10 @@ const ROOMS = [
     id:'ponte', name:'Ponte della Stazione Spaziale', start:{x:480,y:340},
     objects:[
       { id:'pannello', label:'Pannello di smistamento energia', x:180, y:200, w:120, h:100, r:130 },
-      { id:'armadietto', label:'Armadietto', x:820, y:170, w:84, h:112, r:110 },
-      { id:'drone', label:'Terminale del Drone', x:650, y:440, w:120, h:84, r:130 },
+      { id:'armadietto', label:'Armadietto', x:850, y:160, w:84, h:112, r:110 },
+      { id:'drone', label:'Terminale del Drone', x:680, y:430, w:120, h:84, r:130 },
+      { id:'equipollenti', label:'Terminale delle equipollenze', x:480, y:170, w:120, h:100, r:130 },
+      { id:'scalare', label:'Amplificatore scalare', x:260, y:480, w:120, h:100, r:130 },
       { id:'porta0', label:'Porta stagna', x:900, y:330, w:64, h:180, r:120 }
     ]
   },
@@ -810,7 +834,9 @@ const ROOMS = [
     objects:[
       { id:'terminale_x', label:'Terminale orizzontale (asse x)', x:190, y:180, w:120, h:100, r:130 },
       { id:'terminale_y', label:'Terminale verticale (asse y)', x:770, y:180, w:120, h:100, r:130 },
-      { id:'cassetto', label:'Cassetto di sicurezza', x:480, y:490, w:130, h:74, r:120 },
+      { id:'cassetto', label:'Cassetto di sicurezza', x:480, y:495, w:130, h:74, r:120 },
+      { id:'quadrante', label:'Bussola vettoriale', x:150, y:470, w:120, h:100, r:130 },
+      { id:'sottrazione', label:'Terminale sottrazione', x:790, y:470, w:120, h:100, r:130 },
       { id:'porta1', label:'Porta verso l\'Hangar', x:900, y:330, w:64, h:180, r:120 }
     ]
   },
@@ -819,6 +845,8 @@ const ROOMS = [
     objects:[
       { id:'versori', label:'Assemblatore dei versori', x:190, y:180, w:120, h:100, r:130 },
       { id:'calibrazione', label:'Pannello di calibrazione rotta', x:770, y:180, w:120, h:100, r:130 },
+      { id:'modulo', label:'Pitagora spaziale', x:360, y:480, w:120, h:100, r:130 },
+      { id:'equilibrio', label:'Trim di equilibrio', x:640, y:480, w:120, h:100, r:130 },
       { id:'porta2', label:'Porta della cabina di comando', x:900, y:330, w:64, h:180, r:120 }
     ]
   },
@@ -1036,6 +1064,12 @@ function drawObjects(roomIdx, t){
       case 'cassetto': drawCassetto(o, t); break;
       case 'versori': drawScreen(o, '#c9a6ff', 'î  ĵ', t, state.solved.versori); break;
       case 'calibrazione': drawScreen(o, '#7dffb2', 'R = A + B', t, state.solved.calibrazione); break;
+      case 'equipollenti': drawScreen(o, '#ffd36b', 'A ~ B ?', t, state.solved.equipollenti); break;
+      case 'scalare': drawScreen(o, '#8fe0ff', 'k · v', t, state.solved.scalare); break;
+      case 'quadrante': drawScreen(o, '#c9a6ff', '|v| e quadr.', t, state.solved.quadrante); break;
+      case 'sottrazione': drawScreen(o, '#ff9db0', 'A − B', t, state.solved.sottrazione); break;
+      case 'modulo': drawScreen(o, '#9bffc4', '√(x²+y²)', t, state.solved.modulo); break;
+      case 'equilibrio': drawScreen(o, '#ffcf6b', 'A+B+C=0', t, state.solved.equilibrio); break;
     }
     // evidenzia oggetto vicino
     if (o.id === nearObjId){
@@ -1054,7 +1088,7 @@ function drawObjects(roomIdx, t){
       ctx.fillText(label, clamp(o.x, tw/2+6, W-tw/2-6), ly+1);
       ctx.restore();
     }
-    if (state.solved[o.id] && ['pannello','drone','terminale_x','terminale_y','cassetto','versori','calibrazione'].includes(o.id)){
+    if (state.solved[o.id] && ['pannello','drone','terminale_x','terminale_y','cassetto','versori','calibrazione','equipollenti','scalare','quadrante','sottrazione','modulo','equilibrio'].includes(o.id)){
       CTX_check(o);
     }
   });
@@ -1291,6 +1325,12 @@ function interactWith(id){
     case 'drone':
       if (state.solved.drone) return alreadySolved('Il Terminale del Drone');
       return openDrone();
+    case 'equipollenti':
+      if (state.solved.equipollenti) return alreadySolved('Il Terminale delle equipollenze');
+      return openEquipollenti();
+    case 'scalare':
+      if (state.solved.scalare) return alreadySolved('L\'Amplificatore scalare');
+      return openScalare();
     case 'porta0':
       if (has('chiave_lab')) return goRoom(1);
       return needDialog('La <b>porta stagna</b> è bloccata: serve la <b>Chiave del Laboratorio</b>.', 'Risolvi il Terminale del Drone per ottenerla.');
@@ -1303,6 +1343,12 @@ function interactWith(id){
     case 'cassetto':
       if (state.solved.cassetto) return alreadySolved('Il Cassetto di sicurezza');
       return openCassetto();
+    case 'quadrante':
+      if (state.solved.quadrante) return alreadySolved('La Bussola vettoriale');
+      return openQuadrante();
+    case 'sottrazione':
+      if (state.solved.sottrazione) return alreadySolved('Il Terminale sottrazione');
+      return openSottrazione();
     case 'porta1':
       if (has('pass_hangar')) return goRoom(2);
       return needDialog('Il passaggio verso l\'<b>Hangar Propulsori</b> richiede il <b>Pass</b>.', 'Aprilo dal Cassetto di sicurezza (ti serve il vettore scomposto, creato nello Zaino).');
@@ -1312,6 +1358,12 @@ function interactWith(id){
     case 'calibrazione':
       if (state.solved.calibrazione) return alreadySolved('Il Pannello di calibrazione');
       return openCalibrazione();
+    case 'modulo':
+      if (state.solved.modulo) return alreadySolved('Il terminale Pitagora spaziale');
+      return openModulo();
+    case 'equilibrio':
+      if (state.solved.equilibrio) return alreadySolved('Il Trim di equilibrio');
+      return openEquilibrio();
     case 'porta2':
       if (has('codice_console')) return goRoom(3);
       return needDialog('La porta della <b>cabina di comando</b> è sbarrata: serve il <b>Codice di Sblocco Console</b>.', 'Si ottiene risolvendo la Calibrazione Rotta.');
@@ -1784,6 +1836,377 @@ function calibraVerify(){
   }
 }
 
+
+/* -------- 8) Terminale delle equipollenze -------- */
+let eqState = null;
+function distToSeg(px, py, x1, y1, x2, y2){
+  const dx = x2 - x1, dy = y2 - y1;
+  const t = clamp(((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+function openEquipollenti(){
+  eqState = { S:24, sel:{}, items:[
+    { label:'A', x:40, y:90, vx:3, vy:2, ref:true },
+    { label:'1', x:360, y:100, vx:3, vy:2, eq:true },
+    { label:'2', x:250, y:230, vx:-3, vy:-2 },
+    { label:'3', x:60, y:200, vx:3, vy:-2 },
+    { label:'4', x:420, y:250, vx:2, vy:3 },
+    { label:'5', x:540, y:190, vx:3, vy:2, eq:true }
+  ]};
+  openModal(
+    '<h2>🔍 Terminale delle equipollenze</h2>' +
+    '<p>Due vettori sono <b>equipollenti</b> se hanno lo stesso <b>modulo</b>, la stessa <b>direzione</b> e lo stesso <b>verso</b> (anche se applicati in punti diversi).</p>' +
+    '<p>Fai clic/tap sui vettori <b>equipollenti ad A</b> e poi premi «Verifica selezione».</p>' +
+    '<div class="puz-canvas-wrap"><canvas id="eq-canvas" width="640" height="300" style="background:#06101c;cursor:pointer;touch-action:none"></canvas></div>' +
+    '<div class="feedback" id="eq-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button>' +
+    '<button class="btn primary" onclick="eqVerify()">Verifica selezione</button></div>'
+  );
+  setupEqCanvas();
+}
+function setupEqCanvas(){
+  const cv = $('#eq-canvas'); if (!cv || !eqState) return;
+  const ds = eqState;
+  cv.addEventListener('pointerdown', function(ev){
+    if (!document.body.contains(cv)) return;
+    ev.preventDefault();
+    const r = cv.getBoundingClientRect(); const rw = r.width || cv.width, rh = r.height || cv.height;
+    const px = (ev.clientX - r.left) * (cv.width / rw), py = (ev.clientY - r.top) * (cv.height / rh);
+    let best = -1, bd = 18;
+    ds.items.forEach(function(it, i){
+      if (it.ref) return;
+      const x2 = it.x + it.vx * ds.S, y2 = it.y - it.vy * ds.S;
+      const d = distToSeg(px, py, it.x, it.y, x2, y2);
+      if (d < bd){ bd = d; best = i; }
+    });
+    if (best >= 0){
+      if (ds.sel[best]) delete ds.sel[best]; else ds.sel[best] = true;
+      sfx('click'); drawEqPuzzle();
+    }
+  });
+  drawEqPuzzle();
+}
+function drawEqPuzzle(){
+  const ds = eqState; const cv = $('#eq-canvas'); if (!ds || !cv) return;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#06101c'; c.fillRect(0, 0, 640, 300);
+  c.strokeStyle = '#12273a'; c.lineWidth = 1;
+  for (let x = 0; x < 640; x += 24){ c.beginPath(); c.moveTo(x + 0.5, 0); c.lineTo(x + 0.5, 300); c.stroke(); }
+  for (let y = 0; y < 300; y += 24){ c.beginPath(); c.moveTo(0, y + 0.5); c.lineTo(640, y + 0.5); c.stroke(); }
+  ds.items.forEach(function(it, i){
+    const x2 = it.x + it.vx * ds.S, y2 = it.y - it.vy * ds.S;
+    const col = it.ref ? '#9fc2dd' : (ds.sel[i] ? '#ffbe3d' : '#38f8ff');
+    arrow(it.x, it.y, x2, y2, col, 4, 13, c);
+    c.fillStyle = it.ref ? '#9fc2dd' : '#ffffff';
+    c.beginPath(); c.arc(it.x, it.y, 4, 0, Math.PI * 2); c.fill();
+    if (ds.sel[i]){
+      c.strokeStyle = 'rgba(255,190,61,.95)'; c.lineWidth = 3;
+      c.beginPath(); c.arc(x2, y2, 11, 0, Math.PI * 2); c.stroke();
+    }
+    c.font = 'bold 20px "VT323", monospace'; c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'bottom';
+    c.fillText(it.label === 'A' ? 'A (rif.)' : it.label, it.x + 6, it.y - 10);
+  });
+}
+function eqVerify(){
+  const ds = eqState; const fb = $('#eq-fb'); if (!ds || !fb) return;
+  const expected = [];
+  ds.items.forEach(function(it, i){ if (it.eq) expected.push(i); });
+  const got = Object.keys(ds.sel).map(Number);
+  const ok = got.length === expected.length && expected.every(function(i){ return ds.sel[i]; });
+  if (ok){
+    fb.className = 'feedback good'; fb.textContent = '✅ Esatto! I vettori 1 e 5 sono equipollenti ad A: stesso modulo (√13), stessa direzione e stesso verso.';
+    markSolved('equipollenti', 100); addItem('lente'); sfx('ok');
+    setTimeout(function(){ dialog('🔍 Lente delle equipollenze ottenuta!', '<p>Due vettori sono <b>equipollenti</b> se hanno stesso modulo, direzione e verso: il punto di applicazione non conta.</p><p>Attenzione: il vettore 2 è l\'<b>opposto</b> di A (stesso modulo e direzione, verso contrario)!</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
+  } else {
+    fb.className = 'feedback bad'; fb.textContent = '❌ Non ci siamo: controlla modulo (lunghezza), direzione (inclinazione) e verso (freccia) di ogni vettore.';
+    addError();
+  }
+}
+
+/* -------- 9) Amplificatore scalare -------- */
+let scState = null;
+function openScalare(){
+  scState = { O:{x:1,y:1}, v:{x:2,y:1}, k:3, tip:{x:4,y:2}, cell:50, ox:40, oy:370, drag:false };
+  openModal(
+    '<h2>✖️ Amplificatore scalare</h2>' +
+    '<p>Il propulsore genera il vettore $\vec v = 2\hat i + 1\hat j$, cioè $(2;1)$. Il comando imposta $k = 3$: posiziona il vettore <b>$k\vec v$</b> (il triplo di $\vec v$: stessa direzione e verso, modulo triplo).</p>' +
+    '<p class="muted">Trascina la punta bianca (o tocca la griglia) per posizionare la punta di $k\vec v$ a partire da O.</p>' +
+    '<div class="puz-canvas-wrap"><canvas id="sc-canvas" width="620" height="410" style="background:#06101c;cursor:pointer;touch-action:none"></canvas></div>' +
+    '<div class="feedback" id="sc-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button>' +
+    '<button class="btn primary" onclick="scVerify()">Verifica</button></div>'
+  );
+  setupScCanvas();
+}
+function setupScCanvas(){
+  const cv = $('#sc-canvas'); if (!cv || !scState) return;
+  const ds = scState;
+  ds.g2p = function(p){ return { x: ds.ox + p.x * ds.cell, y: ds.oy - p.y * ds.cell }; };
+  ds.p2g = function(px, py){ return { x: clamp(Math.round((px - ds.ox) / ds.cell), 0, 11), y: clamp(Math.round((ds.oy - py) / ds.cell), 0, 7) }; };
+  function evPt(ev){ const r = cv.getBoundingClientRect(); const rw = r.width || cv.width, rh = r.height || cv.height; return { x: (ev.clientX - r.left) * (cv.width / rw), y: (ev.clientY - r.top) * (cv.height / rh) }; }
+  cv.addEventListener('pointerdown', function(ev){
+    if (!document.body.contains(cv)) return;
+    ev.preventDefault();
+    const pt = evPt(ev), h = ds.g2p(ds.tip);
+    if (Math.hypot(pt.x - h.x, pt.y - h.y) <= ds.cell * 1.1){ ds.drag = true; }
+    else { ds.tip = ds.p2g(pt.x, pt.y); }
+    if (ds.drag && cv.setPointerCapture){ try { cv.setPointerCapture(ev.pointerId); } catch(e){} }
+    drawScPuzzle();
+  });
+  cv.addEventListener('pointermove', function(ev){ if (!ds.drag) return; const pt = evPt(ev); ds.tip = ds.p2g(pt.x, pt.y); drawScPuzzle(); });
+  cv.addEventListener('pointerup', function(){ ds.drag = false; });
+  cv.addEventListener('pointercancel', function(){ ds.drag = false; });
+  drawScPuzzle();
+}
+function drawScPuzzle(){
+  const ds = scState; const cv = $('#sc-canvas'); if (!ds || !cv) return;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#06101c'; c.fillRect(0, 0, 620, 410);
+  for (let x = 0; x <= 11; x++){
+    const p = ds.g2p({x:x, y:0});
+    c.strokeStyle = x === 0 ? '#3b6e99' : '#17324a'; c.lineWidth = x === 0 ? 2 : 1;
+    c.beginPath(); c.moveTo(p.x + 0.5, ds.g2p({x:0,y:7}).y); c.lineTo(p.x + 0.5, ds.g2p({x:0,y:0}).y); c.stroke();
+    c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace'; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(x), p.x, ds.oy + 6);
+  }
+  for (let y = 0; y <= 7; y++){
+    const p = ds.g2p({x:0, y:y});
+    c.strokeStyle = y === 0 ? '#3b6e99' : '#17324a'; c.lineWidth = y === 0 ? 2 : 1;
+    c.beginPath(); c.moveTo(ds.g2p({x:0,y:0}).x, p.y + 0.5); c.lineTo(ds.g2p({x:11,y:0}).x, p.y + 0.5); c.stroke();
+    c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(y), ds.g2p({x:0,y:0}).x - 8, p.y);
+  }
+  const O = ds.g2p(ds.O), V = ds.g2p({ x: ds.O.x + ds.v.x, y: ds.O.y + ds.v.y }), T = ds.g2p(ds.tip);
+  arrow(O.x, O.y, V.x, V.y, '#38f8ff', 5, 15, c);
+  c.font = 'bold 18px "VT323", monospace'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillStyle = '#38f8ff';
+  c.fillText('v = (2;1)', (O.x + V.x) / 2, Math.min(O.y, V.y) - 10);
+  arrow(O.x, O.y, T.x, T.y, '#ffbe3d', 5, 15, c);
+  c.fillStyle = '#ffffff'; c.beginPath(); c.arc(T.x, T.y, 9, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#ffbe3d'; c.lineWidth = 3; c.stroke();
+  c.fillStyle = '#38f8ff'; c.fillRect(O.x - 6, O.y - 6, 12, 12);
+  const comp = { x: ds.tip.x - ds.O.x, y: ds.tip.y - ds.O.y };
+  c.font = '14px "VT323", monospace'; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = '#9fc2dd';
+  c.fillText('O = (' + ds.O.x + ';' + ds.O.y + ')  ·  v = (2;1)  ·  k = 3', 10, 402);
+  c.textAlign = 'right'; c.fillStyle = (comp.x === 6 && comp.y === 3) ? '#45ff8a' : '#ffbe3d';
+  c.fillText('k·v = (' + comp.x + '; ' + comp.y + ')', 610, 402);
+}
+function scVerify(){
+  const ds = scState; const fb = $('#sc-fb'); if (!ds || !fb) return;
+  const comp = { x: ds.tip.x - ds.O.x, y: ds.tip.y - ds.O.y };
+  if (comp.x === 6 && comp.y === 3){
+    fb.className = 'feedback good'; fb.textContent = '✅ Perfetto! 3·(2;1) = (6;3): la punta è in O + (6;3) = (7;4).';
+    markSolved('scalare', 100); addItem('amplificatore'); sfx('ok');
+    setTimeout(function(){ dialog('✖️ Moltiplicatore scalare ottenuto!', '<p>Moltiplicare per uno scalare $k$: il modulo si moltiplica per $|k|$, la direzione resta la stessa; se $k<0$ cambia il verso.</p><p>$k=3$, $\vec v=(2;1)$ → $3\vec v=(6;3)$.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
+  } else {
+    fb.className = 'feedback bad'; fb.textContent = '❌ Non è il triplo: moltiplica ogni componente per k = 3 → (2·3; 1·3).';
+    addError();
+  }
+}
+
+/* -------- 10) Bussola vettoriale (modulo + quadrante) -------- */
+let quadState = { q:null };
+function openQuadrante(){
+  quadState = { q:null };
+  openModal(
+    '<h2>📡 Bussola vettoriale</h2>' +
+    '<p>Un vettore ha componenti $v_x = -4$ e $v_y = 3$.</p>' +
+    '<div class="row" style="align-items:flex-start">' +
+      '<div class="puz-canvas-wrap" style="flex:0 0 240px"><canvas id="quad-canvas" width="230" height="230" style="background:#06101c"></canvas></div>' +
+      '<div style="flex:1 1 240px">' +
+        '<div class="field"><label>Modulo |v|</label><input type="number" id="quad-mod" step="any" inputmode="decimal" placeholder="?"></div>' +
+        '<p style="margin-top:12px"><b>In quale quadrante punta il vettore?</b></p>' +
+        '<div class="row">' +
+          '<button class="btn small ghost" id="qbtn-1" onclick="quadSetQ(1)">I</button>' +
+          '<button class="btn small ghost" id="qbtn-2" onclick="quadSetQ(2)">II</button>' +
+          '<button class="btn small ghost" id="qbtn-3" onclick="quadSetQ(3)">III</button>' +
+          '<button class="btn small ghost" id="qbtn-4" onclick="quadSetQ(4)">IV</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="feedback" id="quad-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button><button class="btn primary" onclick="quadVerify()">Verifica</button></div>'
+  );
+  drawQuadCanvas();
+}
+function drawQuadCanvas(){
+  const cv = $('#quad-canvas'); if (!cv) return;
+  const c = cv.getContext('2d'); const W2 = 230, H2 = 230, cx = 115, cy = 115, S = 18;
+  c.fillStyle = '#06101c'; c.fillRect(0, 0, W2, H2);
+  c.strokeStyle = '#14304a'; c.lineWidth = 1;
+  for (let i = -5; i <= 5; i++){
+    c.beginPath(); c.moveTo(cx + i * S, 0); c.lineTo(cx + i * S, H2); c.stroke();
+    c.beginPath(); c.moveTo(0, cy + i * S); c.lineTo(W2, cy + i * S); c.stroke();
+  }
+  c.strokeStyle = '#3b6e99'; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(0, cy); c.lineTo(W2, cy); c.stroke();
+  c.beginPath(); c.moveTo(cx, 0); c.lineTo(cx, H2); c.stroke();
+  arrow(cx, cy, cx - 4 * S, cy - 3 * S, '#ffbe3d', 4, 12, c);
+  c.fillStyle = '#9fc2dd'; c.font = '14px "VT323", monospace'; c.textAlign = 'left'; c.textBaseline = 'top';
+  c.fillText('x', W2 - 14, cy + 4); c.fillText('y', cx + 4, 4);
+  c.fillStyle = '#fff'; c.font = 'bold 15px "VT323", monospace'; c.textAlign = 'right'; c.textBaseline = 'bottom';
+  c.fillText('v (−4; 3)', cx - 4 * S - 4, cy - 3 * S + 4);
+}
+function quadSetQ(q){
+  quadState.q = q;
+  for (let i = 1; i <= 4; i++){ const b = $('#qbtn-' + i); if (b) b.className = 'btn small ' + (i === q ? 'ok' : 'ghost'); }
+  sfx('click');
+}
+function quadVerify(){
+  const fb = $('#quad-fb'); if (!fb || !quadState) return;
+  const mod = parseFloat(($('#quad-mod') || {}).value);
+  if (isNaN(mod) || !quadState.q){ fb.className = 'feedback bad'; fb.textContent = 'Inserisci il modulo e scegli un quadrante.'; return; }
+  if (Math.abs(mod - 5) < 0.01 && quadState.q === 2){
+    fb.className = 'feedback good'; fb.textContent = '✅ Esatto! |v| = √((−4)² + 3²) = 5 e il vettore punta nel quadrante II.';
+    markSolved('quadrante', 100); addItem('bussola'); sfx('ok');
+    setTimeout(function(){ dialog('📡 Bussola del quadrante ottenuta!', '<p>Il <b>segno</b> delle componenti dice dove punta il vettore:</p><ul><li>I: $v_x>0,\\ v_y>0$</li><li>II: $v_x<0,\\ v_y>0$</li><li>III: $v_x<0,\\ v_y<0$</li><li>IV: $v_x>0,\\ v_y<0$</li></ul><p>Qui $v_x=-4<0$ e $v_y=3>0$ → quadrante II.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
+  } else {
+    fb.className = 'feedback bad'; fb.textContent = '❌ Ricontrolla: |v| = √(v_x² + v_y²) e guarda i segni di v_x e v_y per il quadrante.';
+    addError();
+  }
+}
+
+/* -------- 11) Terminale sottrazione -------- */
+let sbState = null;
+function openSottrazione(){
+  sbState = { O:{x:2,y:3}, A:{x:4,y:2}, B:{x:1,y:3}, tip:{x:7,y:4}, cell:50, ox:40, oy:370, drag:false };
+  openModal(
+    '<h2>↩️ Terminale sottrazione — A − B</h2>' +
+    '<p>Dati $\vec A = 4\hat i + 2\hat j$ e $\vec B = 1\hat i + 3\hat j$, posiziona il vettore $\vec D = \vec A - \vec B$ a partire dal punto O (2;3).</p>' +
+    '<p class="muted">Suggerimento: $\\vec A-\\vec B=\\vec A+(-\\vec B)$: sottrai le componenti. Trascina la punta bianca (o tocca la griglia).</p>' +
+    '<div class="puz-canvas-wrap"><canvas id="sb-canvas" width="620" height="410" style="background:#06101c;cursor:pointer;touch-action:none"></canvas></div>' +
+    '<div class="feedback" id="sb-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button>' +
+    '<button class="btn primary" onclick="sbVerify()">Verifica</button></div>'
+  );
+  setupSbCanvas();
+}
+function setupSbCanvas(){
+  const cv = $('#sb-canvas'); if (!cv || !sbState) return;
+  const ds = sbState;
+  ds.g2p = function(p){ return { x: ds.ox + p.x * ds.cell, y: ds.oy - p.y * ds.cell }; };
+  ds.p2g = function(px, py){ return { x: clamp(Math.round((px - ds.ox) / ds.cell), 0, 11), y: clamp(Math.round((ds.oy - py) / ds.cell), 0, 7) }; };
+  function evPt(ev){ const r = cv.getBoundingClientRect(); const rw = r.width || cv.width, rh = r.height || cv.height; return { x: (ev.clientX - r.left) * (cv.width / rw), y: (ev.clientY - r.top) * (cv.height / rh) }; }
+  cv.addEventListener('pointerdown', function(ev){
+    if (!document.body.contains(cv)) return;
+    ev.preventDefault();
+    const pt = evPt(ev), h = ds.g2p(ds.tip);
+    if (Math.hypot(pt.x - h.x, pt.y - h.y) <= ds.cell * 1.1){ ds.drag = true; }
+    else { ds.tip = ds.p2g(pt.x, pt.y); }
+    if (ds.drag && cv.setPointerCapture){ try { cv.setPointerCapture(ev.pointerId); } catch(e){} }
+    drawSbPuzzle();
+  });
+  cv.addEventListener('pointermove', function(ev){ if (!ds.drag) return; const pt = evPt(ev); ds.tip = ds.p2g(pt.x, pt.y); drawSbPuzzle(); });
+  cv.addEventListener('pointerup', function(){ ds.drag = false; });
+  cv.addEventListener('pointercancel', function(){ ds.drag = false; });
+  drawSbPuzzle();
+}
+function drawSbPuzzle(){
+  const ds = sbState; const cv = $('#sb-canvas'); if (!ds || !cv) return;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#06101c'; c.fillRect(0, 0, 620, 410);
+  for (let x = 0; x <= 11; x++){
+    const p = ds.g2p({x:x, y:0});
+    c.strokeStyle = x === 0 ? '#3b6e99' : '#17324a'; c.lineWidth = x === 0 ? 2 : 1;
+    c.beginPath(); c.moveTo(p.x + 0.5, ds.g2p({x:0,y:7}).y); c.lineTo(p.x + 0.5, ds.g2p({x:0,y:0}).y); c.stroke();
+    c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace'; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(x), p.x, ds.oy + 6);
+  }
+  for (let y = 0; y <= 7; y++){
+    const p = ds.g2p({x:0, y:y});
+    c.strokeStyle = y === 0 ? '#3b6e99' : '#17324a'; c.lineWidth = y === 0 ? 2 : 1;
+    c.beginPath(); c.moveTo(ds.g2p({x:0,y:0}).x, p.y + 0.5); c.lineTo(ds.g2p({x:11,y:0}).x, p.y + 0.5); c.stroke();
+    c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(y), ds.g2p({x:0,y:0}).x - 8, p.y);
+  }
+  const O = ds.g2p(ds.O), Ap = ds.g2p({ x: ds.O.x + ds.A.x, y: ds.O.y + ds.A.y }), Bp = ds.g2p({ x: ds.O.x + ds.B.x, y: ds.O.y + ds.B.y }), T = ds.g2p(ds.tip);
+  arrow(O.x, O.y, Ap.x, Ap.y, '#38f8ff', 5, 15, c);
+  arrow(O.x, O.y, Bp.x, Bp.y, '#ff5b9e', 5, 15, c);
+  arrow(O.x, O.y, T.x, T.y, '#ffbe3d', 5, 15, c);
+  c.font = 'bold 18px "VT323", monospace'; c.textAlign = 'center'; c.textBaseline = 'bottom';
+  c.fillStyle = '#38f8ff'; c.fillText('A', (O.x + Ap.x) / 2 - 8, (O.y + Ap.y) / 2 - 8);
+  c.fillStyle = '#ff5b9e'; c.fillText('B', (O.x + Bp.x) / 2 + 10, (O.y + Bp.y) / 2 - 8);
+  c.fillStyle = '#ffbe3d'; c.fillText('D', (O.x + T.x) / 2 + 10, (O.y + T.y) / 2 - 8);
+  c.fillStyle = '#ffffff'; c.beginPath(); c.arc(T.x, T.y, 9, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#ffbe3d'; c.lineWidth = 3; c.stroke();
+  c.fillStyle = '#38f8ff'; c.fillRect(O.x - 6, O.y - 6, 12, 12);
+  const comp = { x: ds.tip.x - ds.O.x, y: ds.tip.y - ds.O.y };
+  c.font = '14px "VT323", monospace'; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = '#9fc2dd';
+  c.fillText('O = (' + ds.O.x + ';' + ds.O.y + ')  ·  A = (4;2)  ·  B = (1;3)', 10, 402);
+  c.textAlign = 'right'; c.fillStyle = (comp.x === 3 && comp.y === -1) ? '#45ff8a' : '#ffbe3d';
+  c.fillText('D = (' + comp.x + '; ' + comp.y + ')', 610, 402);
+}
+function sbVerify(){
+  const ds = sbState; const fb = $('#sb-fb'); if (!ds || !fb) return;
+  const comp = { x: ds.tip.x - ds.O.x, y: ds.tip.y - ds.O.y };
+  if (comp.x === 3 && comp.y === -1){
+    fb.className = 'feedback good'; fb.textContent = '✅ Perfetto! A − B = (4−1; 2−3) = (3;−1): punta in O + (3;−1) = (5;2).';
+    markSolved('sottrazione', 100); addItem('opposto'); sfx('ok');
+    setTimeout(function(){ dialog('↩️ Sottrazione vettoriale ottenuta!', '<p>$\vec A-\vec B=\vec A+(-\vec B)$: si sottraono le componenti con il loro segno.</p><p>$\vec A=(4;2)$, $\vec B=(1;3)$ → $\vec D=(3;-1)$.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
+  } else {
+    fb.className = 'feedback bad'; fb.textContent = '❌ Ricontrolla: D_x = A_x − B_x e D_y = A_y − B_y (attenzione a 2 − 3!).';
+    addError();
+  }
+}
+
+/* -------- 12) Pitagora spaziale (3 moduli a raffica) -------- */
+const MOD_VECS = [[3,4],[-6,8],[5,-12]];
+const MOD_ANS = [5,10,13];
+let modIdx = 0;
+function openModulo(){ modIdx = 0; renderModulo(); }
+function renderModulo(){
+  const v = MOD_VECS[modIdx];
+  openModal(
+    '<h2>🧮 Pitagora spaziale</h2>' +
+    '<p class="muted">Domanda ' + (modIdx + 1) + ' di 3</p>' +
+    '<p>Calcola il modulo del vettore $\vec v = (' + v[0] + ';\\ ' + v[1] + ')$.</p>' +
+    '<div class="row"><div class="field" style="max-width:220px"><label>Modulo |v|</label><input type="number" id="mod-val" step="any" inputmode="decimal" placeholder="?"></div></div>' +
+    '<div class="feedback" id="mod-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button><button class="btn primary" onclick="modVerify()">Controlla</button></div>'
+  );
+}
+function modVerify(){
+  const fb = $('#mod-fb'); const inp = $('#mod-val'); if (!fb || !inp) return;
+  const val = parseFloat(inp.value);
+  if (isNaN(val)){ fb.className = 'feedback bad'; fb.textContent = 'Inserisci un numero.'; return; }
+  if (Math.abs(val - MOD_ANS[modIdx]) < 0.01){
+    modIdx++;
+    if (modIdx >= MOD_VECS.length){
+      markSolved('modulo', 150); addItem('calcolatore'); sfx('ok');
+      dialog('🧮 Calcolatore di moduli ottenuto!', '<p>Bravo! Hai usato Pitagora: $|\\vec v|=\\sqrt{v_x^2+v_y^2}$.</p><p>$(3;4)\\to 5$ · $(-6;8)\\to 10$ · $(5;-12)\\to 13$.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]);
+    } else {
+      fb.className = 'feedback good'; fb.textContent = '✅ Esatto! Prossimo vettore…';
+      sfx('ok');
+      setTimeout(function(){ if ($('#mod-val')) renderModulo(); }, 550);
+    }
+  } else {
+    fb.className = 'feedback bad'; fb.textContent = '❌ Ricorda: |v| = √(v_x² + v_y²), sempre positivo!';
+    addError();
+  }
+}
+
+/* -------- 13) Trim di equilibrio -------- */
+function openEquilibrio(){
+  openModal(
+    '<h2>⚖️ Trim di equilibrio</h2>' +
+    '<p>I propulsori A e B spingono con $\vec A = 6\hat i + 2\hat j$ e $\vec B = -2\hat i + 5\hat j$.</p>' +
+    '<p>Per mantenere la rotta in equilibrio serve un terzo getto $\vec C$ tale che $\vec A + \vec B + \vec C = \vec 0$. Trova $\vec C = (C_x; C_y)$.</p>' +
+    '<div class="grid2">' +
+      '<div class="field"><label>C<sub>x</sub></label><input type="number" id="eq-cx" step="any" inputmode="decimal" placeholder="?"></div>' +
+      '<div class="field"><label>C<sub>y</sub></label><input type="number" id="eq-cy" step="any" inputmode="decimal" placeholder="?"></div>' +
+    '</div>' +
+    '<div class="feedback" id="eq2-fb"></div>' +
+    '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button><button class="btn primary" onclick="equilibrioVerify()">Verifica</button></div>'
+  );
+}
+function equilibrioVerify(){
+  const fb = $('#eq2-fb'); if (!fb) return;
+  const cx = parseFloat($('#eq-cx').value), cy = parseFloat($('#eq-cy').value);
+  if (isNaN(cx) || isNaN(cy)){ fb.className = 'feedback bad'; fb.textContent = 'Compila entrambi i campi.'; return; }
+  if (Math.abs(cx + 4) < 0.01 && Math.abs(cy + 7) < 0.01){
+    fb.className = 'feedback good'; fb.textContent = '✅ Equilibrio raggiunto! C = (−4; −7).';
+    markSolved('equilibrio', 150); addItem('equilibrio'); sfx('ok');
+    setTimeout(function(){ dialog('⚖️ Trim di equilibrio ottenuto!', '<p>Per l\'equilibrio serve $\vec A+\vec B+\vec C=\vec 0$, cioè $\vec C=-(\vec A+\vec B)$.</p><p>$\vec A+\vec B=(6-2;\,2+5)=(4;7)$ → $\vec C=(-4;-7)$.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
+  } else {
+    fb.className = 'feedback bad'; fb.textContent = '❌ Ricontrolla: prima somma A+B, poi cambia segno a entrambe le componenti.';
+    addError();
+  }
+}
+
 /* =========================================================================
    CONSOLE FINALE, ESPLOSIONE, ATTERRAGGIO, VITTORIA
    ========================================================================= */
@@ -1861,7 +2284,13 @@ function showVictory(){
     ['Terminale asse y (v_y)', state.solved.terminale_y],
     ['Cassetto di sicurezza (modulo)', state.solved.cassetto],
     ['Assemblatore dei versori', state.solved.versori],
-    ['Calibrazione rotta (componenti)', state.solved.calibrazione]
+    ['Calibrazione rotta (componenti)', state.solved.calibrazione],
+    ['Equipollenze (bonus)', state.solved.equipollenti],
+    ['Moltiplicatore scalare (bonus)', state.solved.scalare],
+    ['Bussola del quadrante (bonus)', state.solved.quadrante],
+    ['Sottrazione vettoriale (bonus)', state.solved.sottrazione],
+    ['Pitagora spaziale (bonus)', state.solved.modulo],
+    ['Trim di equilibrio (bonus)', state.solved.equilibrio]
   ];
   openModal(
     '<div class="title-big">🏆 MISSIONE COMPIUTA!</div>' +
