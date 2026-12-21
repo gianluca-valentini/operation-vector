@@ -1987,8 +1987,8 @@ function openScalare(){
   scState = { O:{x:1,y:1}, v:{x:2,y:1}, k:3, tip:{x:4,y:2}, cell:50, ox:40, oy:370, drag:false };
   openModal(
     '<h2>✖️ Amplificatore scalare</h2>' +
-    '<p>Il propulsore genera il vettore $\vec v = 2\hat i + 1\hat j$, cioè $(2;1)$. Il comando imposta $k = 3$: posiziona il vettore <b>$k\vec v$</b> (il triplo di $\vec v$: stessa direzione e verso, modulo triplo).</p>' +
-    '<p class="muted">Trascina la punta bianca (o tocca la griglia) per posizionare la punta di $k\vec v$ a partire da O.</p>' +
+    '<p>Il propulsore genera il vettore $\\vec v = 2\\hat i + 1\\hat j$, cioè $(2;1)$. Il comando imposta $k = 3$: posiziona il vettore <b>$k\\vec v$</b> (il triplo di $\\vec v$: stessa direzione e verso, modulo triplo).</p>' +
+    '<p class="muted">Trascina la punta bianca (o tocca la griglia) per posizionare la punta di $k\\vec v$ a partire da O.</p>' +
     '<div class="puz-canvas-wrap"><canvas id="sc-canvas" width="620" height="410" style="background:#06101c;cursor:pointer;touch-action:none"></canvas></div>' +
     '<div class="feedback" id="sc-fb"></div>' +
     '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button>' +
@@ -2052,7 +2052,7 @@ function scVerify(){
   if (comp.x === 6 && comp.y === 3){
     fb.className = 'feedback good'; fb.textContent = '✅ Perfetto! 3·(2;1) = (6;3): la punta è in O + (6;3) = (7;4).';
     markSolved('scalare', 100); addItem('amplificatore'); sfx('ok');
-    setTimeout(function(){ dialog('✖️ Moltiplicatore scalare ottenuto!', '<p>Moltiplicare per uno scalare $k$: il modulo si moltiplica per $|k|$, la direzione resta la stessa; se $k<0$ cambia il verso.</p><p>$k=3$, $\vec v=(2;1)$ → $3\vec v=(6;3)$.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
+    setTimeout(function(){ dialog('✖️ Moltiplicatore scalare ottenuto!', '<p>Moltiplicare per uno scalare $k$: il modulo si moltiplica per $|k|$, la direzione resta la stessa; se $k<0$ cambia il verso.</p><p>$k=3$, $\\vec v=(2;1)$ → $3\\vec v=(6;3)$.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
   } else {
     fb.className = 'feedback bad'; fb.textContent = '❌ Non è il triplo: moltiplica ogni componente per k = 3 → (2·3; 1·3).';
     addError();
@@ -2127,7 +2127,7 @@ function openSottrazione(){
   sbState = { O:{x:2,y:3}, A:{x:4,y:2}, B:{x:1,y:3}, tip:{x:7,y:4}, cell:50, ox:40, oy:370, drag:false };
   openModal(
     '<h2>↩️ Terminale sottrazione — A − B</h2>' +
-    '<p>Dati $\vec A = 4\hat i + 2\hat j$ e $\vec B = 1\hat i + 3\hat j$, posiziona il vettore $\vec D = \vec A - \vec B$ a partire dal punto O (2;3).</p>' +
+    '<p>Dati $\\vec A = 4\\hat i + 2\\hat j$ e $\\vec B = 1\\hat i + 3\\hat j$, posiziona il vettore $\\vec D = \\vec A - \\vec B$ a partire dal punto O (2;3).</p>' +
     '<p class="muted">Suggerimento: $\\vec A-\\vec B=\\vec A+(-\\vec B)$: sottrai le componenti. Trascina la punta bianca (o tocca la griglia).</p>' +
     '<div class="puz-canvas-wrap"><canvas id="sb-canvas" width="620" height="410" style="background:#06101c;cursor:pointer;touch-action:none"></canvas></div>' +
     '<div class="feedback" id="sb-fb"></div>' +
@@ -2194,7 +2194,7 @@ function sbVerify(){
   if (comp.x === 3 && comp.y === -1){
     fb.className = 'feedback good'; fb.textContent = '✅ Perfetto! A − B = (4−1; 2−3) = (3;−1): punta in O + (3;−1) = (5;2).';
     markSolved('sottrazione', 100); addItem('opposto'); sfx('ok');
-    setTimeout(function(){ dialog('↩️ Sottrazione vettoriale ottenuta!', '<p>$\vec A-\vec B=\vec A+(-\vec B)$: si sottraono le componenti con il loro segno.</p><p>$\vec A=(4;2)$, $\vec B=(1;3)$ → $\vec D=(3;-1)$.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
+    setTimeout(function(){ dialog('↩️ Sottrazione vettoriale ottenuta!', '<p>$\\vec A-\\vec B=\\vec A+(-\\vec B)$: si sottraono le componenti con il loro segno.</p><p>$\\vec A=(4;2)$, $\\vec B=(1;3)$ → $\\vec D=(3;-1)$.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
   } else {
     fb.className = 'feedback bad'; fb.textContent = '❌ Ricontrolla: D_x = A_x − B_x e D_y = A_y − B_y (attenzione a 2 − 3!).';
     addError();
@@ -2211,7 +2211,7 @@ function renderModulo(){
   openModal(
     '<h2>🧮 Pitagora spaziale</h2>' +
     '<p class="muted">Domanda ' + (modIdx + 1) + ' di 3</p>' +
-    '<p>Calcola il modulo del vettore $\vec v = (' + v[0] + ';\\ ' + v[1] + ')$.</p>' +
+    '<p>Calcola il modulo del vettore $\\vec v = (' + v[0] + ';\\ ' + v[1] + ')$.</p>' +
     '<div class="row"><div class="field" style="max-width:220px"><label>Modulo |v|</label><input type="number" id="mod-val" step="any" inputmode="decimal" placeholder="?"></div></div>' +
     '<div class="feedback" id="mod-fb"></div>' +
     '<div class="mfoot"><button class="btn ghost" onclick="closeModal()">Esci</button><button class="btn primary" onclick="modVerify()">Controlla</button></div>'
@@ -2241,8 +2241,8 @@ function modVerify(){
 function openEquilibrio(){
   openModal(
     '<h2>⚖️ Trim di equilibrio</h2>' +
-    '<p>I propulsori A e B spingono con $\vec A = 6\hat i + 2\hat j$ e $\vec B = -2\hat i + 5\hat j$.</p>' +
-    '<p>Per mantenere la rotta in equilibrio serve un terzo getto $\vec C$ tale che $\vec A + \vec B + \vec C = \vec 0$. Trova $\vec C = (C_x; C_y)$.</p>' +
+    '<p>I propulsori A e B spingono con $\\vec A = 6\\hat i + 2\\hat j$ e $\\vec B = -2\\hat i + 5\\hat j$.</p>' +
+    '<p>Per mantenere la rotta in equilibrio serve un terzo getto $\\vec C$ tale che $\\vec A + \\vec B + \\vec C = \\vec 0$. Trova $\\vec C = (C_x; C_y)$.</p>' +
     '<div class="grid2">' +
       '<div class="field"><label>C<sub>x</sub></label><input type="number" id="eq-cx" step="any" inputmode="decimal" placeholder="?"></div>' +
       '<div class="field"><label>C<sub>y</sub></label><input type="number" id="eq-cy" step="any" inputmode="decimal" placeholder="?"></div>' +
@@ -2258,7 +2258,7 @@ function equilibrioVerify(){
   if (Math.abs(cx + 4) < 0.01 && Math.abs(cy + 7) < 0.01){
     fb.className = 'feedback good'; fb.textContent = '✅ Equilibrio raggiunto! C = (−4; −7).';
     markSolved('equilibrio', 150); addItem('equilibrio'); sfx('ok');
-    setTimeout(function(){ dialog('⚖️ Trim di equilibrio ottenuto!', '<p>Per l\'equilibrio serve $\vec A+\vec B+\vec C=\vec 0$, cioè $\vec C=-(\vec A+\vec B)$.</p><p>$\vec A+\vec B=(6-2;\,2+5)=(4;7)$ → $\vec C=(-4;-7)$.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
+    setTimeout(function(){ dialog('⚖️ Trim di equilibrio ottenuto!', '<p>Per l\'equilibrio serve $\\vec A+\\vec B+\\vec C=\\vec 0$, cioè $\\vec C=-(\\vec A+\\vec B)$.</p><p>$\\vec A+\\vec B=(6-2;\\,2+5)=(4;7)$ → $\\vec C=(-4;-7)$.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
   } else {
     fb.className = 'feedback bad'; fb.textContent = '❌ Ricontrolla: prima somma A+B, poi cambia segno a entrambe le componenti.';
     addError();
@@ -2320,7 +2320,7 @@ function setupCpCanvas(){
         cpPrompt(); drawCpPuzzle();
         markSolved('composizione', 200); addItem('composizione');
         setTimeout(function(){
-          dialog('🛤️ Spostamento totale trovato!', '<p>Punta-coda: hai incatenato A, B e C. Lo spostamento totale è</p><p>$$\vec R=\vec A+\vec B+\vec C=(2+3+1;\ 3+1-2)=(6;2)$$</p><p>da S(1;1) si arriva in (7;3). Col parallelogramma su A e B (stessa coda in S), la diagonale A+B arriva in (6;5) — lo stesso punto del punta-coda!</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]);
+          dialog('🛤️ Spostamento totale trovato!', '<p>Punta-coda: hai incatenato A, B e C. Lo spostamento totale è</p><p>$$\\vec R=\\vec A+\\vec B+\\vec C=(2+3+1;\\ 3+1-2)=(6;2)$$</p><p>da S(1;1) si arriva in (7;3). Col parallelogramma su A e B (stessa coda in S), la diagonale A+B arriva in (6;5) — lo stesso punto del punta-coda!</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]);
         }, 650);
       } else {
         cpPrompt(); drawCpPuzzle();
