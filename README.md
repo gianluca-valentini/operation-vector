@@ -12,6 +12,7 @@ Sei un astronauta di ritorno verso la Terra dopo una missione tra le stelle. All
 
 - **Scalari vs vettori** e esempi di grandezze fisiche (Ponte: pannello di smistamento)
 - **Modulo, direzione, verso** (Badge Freccia Orientata)
+- **Spazio percorso e spostamento**: differenza tra scalare (cammino) e vettore (partenza→arrivo)
 - **Somma grafica**: metodo punta-coda e regola del parallelogramma (Terminale del Drone)
 - **Componenti cartesiane**: $v_x=v\cos\theta$, $v_y=v\sin\theta$ (Laboratorio: terminali x e y)
 - **Modulo dalle componenti**: $v=\sqrt{v_x^2+v_y^2}$ (Cassetto di sicurezza)
@@ -27,9 +28,10 @@ Sei un astronauta di ritorno verso la Terra dopo una missione tra le stelle. All
 **Stanza 1 · Ponte — basi e metodi grafici**
 1. Pannello smistamento energia (scalari vs vettori)
 2. Vettori equipollenti (clicca i vettori equipollenti ad A)
-3. Moltiplicatore scalare ($k\vec v$ sulla griglia)
-4. Terminale del Drone (somma punta-coda a 2 vettori)
-5. **Composizione di spostamenti** (somma di 3 vettori a più step: punta-coda + parallelogramma)
+3. **Percorso e spostamento** (spazio percorso = scalare vs spostamento = vettore)
+4. Moltiplicatore scalare ($k\vec v$ sulla griglia, origine $(0;0)$)
+5. Terminale del Drone (somma punta-coda a 2 vettori, origine $(0;0)$)
+6. **Composizione di spostamenti** (somma di 3 vettori a più step: punta-coda + parallelogramma)
 
 **Stanza 2 · Laboratorio — componenti cartesiane**
 1. Terminale orizzontale ($v_x=v\cos\theta$)
