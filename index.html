@@ -2033,9 +2033,9 @@ function droneVerify(){
 let txOptions = [];
 function openTerminaleX(){
   txOptions = shuffleArr([
-    { html:'$5$', ok:false, why:'❌ 5 è la componente <b>verticale</b>: viene dalla funzione <b>seno</b>, non dal coseno! Per l\'asse x serve il cateto adiacente all\'angolo.' },
-    { html:'$5\\sqrt{3} \\approx 8{,}66$', ok:true },
-    { html:'$\\dfrac{10}{\\sqrt{3}} \\approx 5{,}77$', ok:false, why:'❌ 5,77 viene dalla <b>tangente</b> ($v\\tan\\theta$): la tangente è il rapporto tra i due cateti, non dà una componente!' }
+    { html:'5', ok:false, why:'❌ 5 è la componente <b>verticale</b>: viene dalla funzione <b>seno</b>, non dal coseno! Per l\'asse x serve il cateto adiacente all\'angolo.' },
+    { html:'5\\sqrt{3} \\approx 8{,}66', ok:true },
+    { html:'\\dfrac{10}{\\sqrt{3}} \\approx 5{,}77', ok:false, why:'❌ 5,77 viene dalla <b>tangente</b> ($v\\tan\\theta$): la tangente è il rapporto tra i due cateti, non dà una componente!' }
   ]);
   openModal(
     '<h2>📈 Terminale Orizzontale — asse x</h2>' +
@@ -2065,9 +2065,9 @@ function txChoose(i){
 let tyOptions = [];
 function openTerminaleY(){
   tyOptions = shuffleArr([
-    { html:'$5\\sqrt{3} \\approx 8{,}66$', ok:false, why:'❌ 8,66 è la componente <b>orizzontale</b> (col coseno), non quella verticale!' },
-    { html:'$5$', ok:true },
-    { html:'$\\dfrac{10}{\\sqrt{3}} \\approx 5{,}77$', ok:false, why:'❌ 5,77 viene dalla <b>tangente</b> ($v\\tan\\theta$): la tangente è il rapporto tra i cateti, non dà una componente!' }
+    { html:'5\\sqrt{3} \\approx 8{,}66', ok:false, why:'❌ 8,66 è la componente <b>orizzontale</b> (col coseno), non quella verticale!' },
+    { html:'5', ok:true },
+    { html:'\\dfrac{10}{\\sqrt{3}} \\approx 5{,}77', ok:false, why:'❌ 5,77 viene dalla <b>tangente</b> ($v\\tan\\theta$): la tangente è il rapporto tra i cateti, non dà una componente!' }
   ]);
   openModal(
     '<h2>📉 Terminale Verticale — asse y</h2>' +
