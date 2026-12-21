@@ -447,7 +447,7 @@ const BOOK = [
 
 const HINTS = {
   pannello: { l1:'Scalare = solo un numero. Vettore = numero + direzione + verso. Chiediti: «mi serve sapere dove punta?»', l2:'Sono vettori: forza, velocità, spostamento, accelerazione. Sono scalari: temperatura, massa, tempo, energia.' },
-  drone: { l1:'Usa il metodo punta-coda: la coda del secondo vettore deve stare sulla punta del primo. Trascina le punte bianche (o tocca la griglia col vettore selezionato).', l2:'Porta la punta di A su (3;4), cioè A = (2;3) = (3;4)−(1;1); poi porta la punta di B sul generatore G (6;5), cioè B = (3;1).' },
+  drone: { l1:'Usa il metodo punta-coda: la coda del secondo vettore deve stare sulla punta del primo. Trascina le punte bianche (o tocca la griglia col vettore selezionato).', l2:'Porta la punta di A su (2;3) = (0;0)+(2;3); poi porta la punta di B sul generatore G (5;4) = (2;3)+(3;1).' },
   porta0: { l1:'La porta stagna non si apre senza una chiave… prova a risolvere il terminale del drone.', l2:'Il terminale del drone è il pannello rotondo più a destra nella stanza.' },
   terminale_x: { l1:'La componente orizzontale è quella «adiacente» all\'angolo θ: quale funzione goniometrica usa il lato adiacente?', l2:'$v_x = v\\cos\\theta = 10\\cos 30^\\circ = 5\\sqrt3\\approx 8{,}66$. Il seno darebbe la componente verticale!' },
   terminale_y: { l1:'La componente verticale è quella «opposta» all\'angolo θ: quale funzione goniometrica usa il cateto opposto?', l2:'$v_y = v\\sin\\theta = 10\\sin 30^\\circ = 5$. Attenzione a non scambiarla con $v_x$.' },
@@ -458,12 +458,12 @@ const HINTS = {
   porta2: { l1:'La cabina di comando si apre con il codice che ottieni dalla calibrazione della rotta.', l2:'Completa il pannello di calibrazione: $R_x=3$, $R_y=4$, $|\\vec R|=5$.' },
   console: { l1:'Sul display devi inserire il vettore risultante che hai trovato in Hangar: pensa alle sue componenti.', l2:'Inserisci $R_x=3$, $R_y=4$, $|\\vec R|=5$ e premi «AVVIA RIENTRO».' },
   equipollenti: { l1:'Equipollenti = stesso modulo, stessa direzione, stesso verso. Il punto di applicazione può cambiare: guarda lunghezza e freccia, non la posizione!', l2:'Sono equipollenti ad A i vettori 1 e 5: hanno gli stessi componenti (3;2). Il 2 è l\'opposto, il 3 e il 4 cambiano verso o direzione.' },
-  scalare: { l1:'Moltiplicare per k=3 significa triplicare il modulo mantenendo direzione e verso: k·(2;1) = (k·2; k·1).', l2:'k·v = 3·(2;1) = (6;3): la punta va in O + (6;3) = (1;1)+(6;3) = (7;4).' },
+  scalare: { l1:'Moltiplicare per k=3 significa triplicare il modulo mantenendo direzione e verso: k·(2;1) = (k·2; k·1).', l2:'k·v = 3·(2;1) = (6;3): da O=(0;0) la punta va in (6;3).' },
   quadrante: { l1:'Il modulo è la lunghezza: Pitagora. Il segno delle componenti ti dice dove punta: v_x<0 e v_y>0 → secondo quadrante.', l2:'|v| = √((−4)² + 3²) = √25 = 5; x negativa e y positiva → quadrante II.' },
-  sottrazione: { l1:'A − B = A + (−B): sottrai le componenti con il loro segno. Poi posiziona la punta di D partendo da O.', l2:'A=(4;2), B=(1;3): D = (4−1; 2−3) = (3;−1). Con O=(2;3), la punta va in (2+3; 3−1) = (5;2).' },
+  sottrazione: { l1:'A − B = A + (−B): sottrai le componenti con il loro segno. Poi posiziona la punta di D partendo da O.', l2:'A=(4;2), B=(1;3): D = (4−1; 2−3) = (3;−1). Con O=(0;0), la punta va in (3;−1).' },
   modulo: { l1:'Pitagora: il modulo è la radice della somma dei quadrati delle componenti.', l2:'(3;4)→5 · (−6;8)→√(36+64)=10 · (5;−12)→√(25+144)=13.' },
   equilibrio: { l1:'Per l\'equilibrio la somma vettoriale deve essere nulla: C_x = −(A_x+B_x), C_y = −(A_y+B_y).', l2:'A+B = (6−2; 2+5) = (4;7) → C = (−4; −7).' },
-  composizione: { l1:'Punta-coda: ogni vettore parte dalla punta del precedente. Il totale va dalla coda del primo alla punta dell\'ultimo. Per il parallelogramma, A+B è la diagonale con la coda in S.', l2:'S=(1;1): A=(2;3)→(3;4); +B=(3;1)→(6;5); +C=(1;−2)→(7;3). Col parallelogramma su A e B (coda in S) la diagonale arriva in (6;5): lo stesso punto!' },
+  composizione: { l1:'Punta-coda: ogni vettore parte dalla punta del precedente. Il totale va dalla coda del primo alla punta dell\'ultimo. Per il parallelogramma, A+B è la diagonale con la coda in S.', l2:'S=(0;0): A=(2;3)→(2;3); +B=(3;1)→(5;4); +C=(1;−2)→(6;2). Col parallelogramma su A e B (coda in S) la diagonale arriva in (5;4): lo stesso punto!' },
   comp_comp: { l1:'Somma le componenti omonime un passo alla volta: prima A+B, poi (A+B)+C. Infine Pitagora per il modulo.', l2:'A+B = (3−2; 2+5) = (1;7); R = (1+5; 7+1) = (6;8); |R| = √(36+64) = 10.' },
   dot: { l1:'Prodotto scalare in componenti: a·b = a_x·b_x + a_y·b_y. È un numero! Il segno dice l\'angolo: >0 acuto, =0 retto, <0 ottuso.', l2:'A·B = 2·4 + 3·(−1) = 8 − 3 = 5 > 0 → angolo acuto.' },
   cross: { l1:'Prodotto vettoriale: è un vettore perpendicolare ad A e B (regola della mano destra), con componenti a_y b_z − a_z b_y, ecc.', l2:'A=(2;1;0), B=(0;1;3): A×B = (1·3−0·1; 0·0−2·3; 2·1−1·0) = (3; −6; 2); modulo √(9+36+4) = 7.' }
@@ -1594,14 +1594,14 @@ function pannVerify(){
 let droneState = null;
 function openDrone(){
   droneState = {
-    S:{x:1,y:1}, T:{x:6,y:5},
-    A:{x:2,y:1},   // componenti di A: punta in S+A = (3;2)
-    B:{x:1,y:3},   // componenti di B: punta in S+A+B = (4;5)
+    S:{x:0,y:0}, T:{x:5,y:4},
+    A:{x:2,y:1},   // componenti di A: punta in S+A = (2;1)
+    B:{x:1,y:3},   // componenti di B: punta in S+A+B = (3;4)
     cell:50, ox:40, oy:370, drag:null, sel:'A'
   };
   openModal(
     '<h2>🛰️ Terminale del Drone — metodo punta-coda</h2>' +
-    '<p>Porta il drone dal punto <b>S (1;1)</b> al generatore <b>G (6;5)</b> usando i due vettori <b style="color:#38f8ff">A</b> e <b style="color:#ff5b9e">B</b>: B parte <i>dalla punta di A</i> (metodo punta-coda). Ogni quadretto = 1 unità.</p>' +
+    '<p>Porta il drone dal punto <b>S (0;0)</b> al generatore <b>G (5;4)</b> usando i due vettori <b style="color:#38f8ff">A</b> e <b style="color:#ff5b9e">B</b>: B parte <i>dalla punta di A</i> (metodo punta-coda). Ogni quadretto = 1 unità.</p>' +
     '<p class="muted">Trascina le <b>punte bianche</b> con mouse/dito, oppure seleziona un vettore e tocca la griglia per spostarne la punta.</p>' +
     '<div class="row" style="margin-bottom:6px">' +
       '<span class="muted">Vettore da spostare:</span>' +
@@ -1738,7 +1738,7 @@ function droneVerify(){
   if (!ds || !fb) return;
   if (ds.A.x === 2 && ds.A.y === 3 && ds.B.x === 3 && ds.B.y === 1){
     fb.className = 'feedback good';
-    fb.textContent = '✅ Rotta corretta! A = (2;3), B = (3;1): S + A + B = (1;1) + (2;3) + (3;1) = (6;5).';
+    fb.textContent = '✅ Rotta corretta! A = (2;3), B = (3;1): S + A + B = (0;0) + (2;3) + (3;1) = (5;4).';
     markSolved('drone', 150); addItem('righello'); addItem('chiave_lab'); sfx('ok');
     setTimeout(function(){
       dialog('🛰️ Rotta tracciata!', '<p>Il drone raggiunge il generatore: avaria del Ponte rientrata!</p><p>Nello zaino hai ottenuto il <b>Righello/Goniometro Vettoriale</b> e la <b>Chiave del Laboratorio</b>.</p><p>Ora puoi aprire la <b>porta stagna</b> e passare al Laboratorio.</p>', [{ label:'Continua', cls:'primary', fn:'closeModal()' }]);
@@ -1984,7 +1984,7 @@ function eqVerify(){
 /* -------- 9) Amplificatore scalare -------- */
 let scState = null;
 function openScalare(){
-  scState = { O:{x:1,y:1}, v:{x:2,y:1}, k:3, tip:{x:4,y:2}, cell:50, ox:40, oy:370, drag:false };
+  scState = { O:{x:0,y:0}, v:{x:2,y:1}, k:3, tip:{x:4,y:2}, cell:50, ox:40, oy:370, drag:false };
   openModal(
     '<h2>✖️ Amplificatore scalare</h2>' +
     '<p>Il propulsore genera il vettore $\\vec v = 2\\hat i + 1\\hat j$, cioè $(2;1)$. Il comando imposta $k = 3$: posiziona il vettore <b>$k\\vec v$</b> (il triplo di $\\vec v$: stessa direzione e verso, modulo triplo).</p>' +
@@ -2050,7 +2050,7 @@ function scVerify(){
   const ds = scState; const fb = $('#sc-fb'); if (!ds || !fb) return;
   const comp = { x: ds.tip.x - ds.O.x, y: ds.tip.y - ds.O.y };
   if (comp.x === 6 && comp.y === 3){
-    fb.className = 'feedback good'; fb.textContent = '✅ Perfetto! 3·(2;1) = (6;3): la punta è in O + (6;3) = (7;4).';
+    fb.className = 'feedback good'; fb.textContent = '✅ Perfetto! 3·(2;1) = (6;3): da O=(0;0) la punta è in (6;3).';
     markSolved('scalare', 100); addItem('amplificatore'); sfx('ok');
     setTimeout(function(){ dialog('✖️ Moltiplicatore scalare ottenuto!', '<p>Moltiplicare per uno scalare $k$: il modulo si moltiplica per $|k|$, la direzione resta la stessa; se $k<0$ cambia il verso.</p><p>$k=3$, $\\vec v=(2;1)$ → $3\\vec v=(6;3)$.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
   } else {
@@ -2124,10 +2124,10 @@ function quadVerify(){
 /* -------- 11) Terminale sottrazione -------- */
 let sbState = null;
 function openSottrazione(){
-  sbState = { O:{x:2,y:3}, A:{x:4,y:2}, B:{x:1,y:3}, tip:{x:7,y:4}, cell:50, ox:40, oy:370, drag:false };
+  sbState = { O:{x:0,y:0}, A:{x:4,y:2}, B:{x:1,y:3}, tip:{x:5,y:3}, cell:50, ox:90, oy:320, drag:false };
   openModal(
     '<h2>↩️ Terminale sottrazione — A − B</h2>' +
-    '<p>Dati $\\vec A = 4\\hat i + 2\\hat j$ e $\\vec B = 1\\hat i + 3\\hat j$, posiziona il vettore $\\vec D = \\vec A - \\vec B$ a partire dal punto O (2;3).</p>' +
+    '<p>Dati $\\vec A = 4\\hat i + 2\\hat j$ e $\\vec B = 1\\hat i + 3\\hat j$, posiziona il vettore $\\vec D = \\vec A - \\vec B$ a partire dall\'origine O (0;0).</p>' +
     '<p class="muted">Suggerimento: $\\vec A-\\vec B=\\vec A+(-\\vec B)$: sottrai le componenti. Trascina la punta bianca (o tocca la griglia).</p>' +
     '<div class="puz-canvas-wrap"><canvas id="sb-canvas" width="620" height="410" style="background:#06101c;cursor:pointer;touch-action:none"></canvas></div>' +
     '<div class="feedback" id="sb-fb"></div>' +
@@ -2140,7 +2140,7 @@ function setupSbCanvas(){
   const cv = $('#sb-canvas'); if (!cv || !sbState) return;
   const ds = sbState;
   ds.g2p = function(p){ return { x: ds.ox + p.x * ds.cell, y: ds.oy - p.y * ds.cell }; };
-  ds.p2g = function(px, py){ return { x: clamp(Math.round((px - ds.ox) / ds.cell), 0, 11), y: clamp(Math.round((ds.oy - py) / ds.cell), 0, 7) }; };
+  ds.p2g = function(px, py){ return { x: clamp(Math.round((px - ds.ox) / ds.cell), -1, 10), y: clamp(Math.round((ds.oy - py) / ds.cell), -1, 5) }; };
   function evPt(ev){ const r = cv.getBoundingClientRect(); const rw = r.width || cv.width, rh = r.height || cv.height; return { x: (ev.clientX - r.left) * (cv.width / rw), y: (ev.clientY - r.top) * (cv.height / rh) }; }
   cv.addEventListener('pointerdown', function(ev){
     if (!document.body.contains(cv)) return;
@@ -2160,18 +2160,35 @@ function drawSbPuzzle(){
   const ds = sbState; const cv = $('#sb-canvas'); if (!ds || !cv) return;
   const c = cv.getContext('2d');
   c.fillStyle = '#06101c'; c.fillRect(0, 0, 620, 410);
-  for (let x = 0; x <= 11; x++){
+  const X0 = -1, X1 = 10, Y0 = -1, Y1 = 5;
+  for (let x = X0; x <= X1; x++){
     const p = ds.g2p({x:x, y:0});
     c.strokeStyle = x === 0 ? '#3b6e99' : '#17324a'; c.lineWidth = x === 0 ? 2 : 1;
-    c.beginPath(); c.moveTo(p.x + 0.5, ds.g2p({x:0,y:7}).y); c.lineTo(p.x + 0.5, ds.g2p({x:0,y:0}).y); c.stroke();
-    c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace'; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(x), p.x, ds.oy + 6);
+    c.beginPath(); c.moveTo(p.x + 0.5, ds.g2p({x:0,y:Y1}).y); c.lineTo(p.x + 0.5, ds.g2p({x:0,y:Y0}).y); c.stroke();
   }
-  for (let y = 0; y <= 7; y++){
+  for (let y = Y0; y <= Y1; y++){
     const p = ds.g2p({x:0, y:y});
     c.strokeStyle = y === 0 ? '#3b6e99' : '#17324a'; c.lineWidth = y === 0 ? 2 : 1;
-    c.beginPath(); c.moveTo(ds.g2p({x:0,y:0}).x, p.y + 0.5); c.lineTo(ds.g2p({x:11,y:0}).x, p.y + 0.5); c.stroke();
-    c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(y), ds.g2p({x:0,y:0}).x - 8, p.y);
+    c.beginPath(); c.moveTo(ds.g2p({x:X0,y:0}).x, p.y + 0.5); c.lineTo(ds.g2p({x:X1,y:0}).x, p.y + 0.5); c.stroke();
   }
+  c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace';
+  for (let x = X0; x <= X1; x++){
+    if (x === 0) continue;
+    const p = ds.g2p({x:x, y:0});
+    c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(x), p.x, p.y + 6);
+  }
+  for (let y = Y0; y <= Y1; y++){
+    if (y === 0) continue;
+    const p = ds.g2p({x:0, y:y});
+    c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(y), p.x - 8, p.y);
+  }
+  const ax0 = ds.g2p({x:X0, y:0}), ax1 = ds.g2p({x:X1, y:0});
+  const ay0 = ds.g2p({x:0, y:Y0}), ay1 = ds.g2p({x:0, y:Y1});
+  arrow(ax0.x, ax0.y, ax1.x, ax1.y, '#3b6e99', 2, 9, c);
+  arrow(ay0.x, ay0.y, ay1.x, ay1.y, '#3b6e99', 2, 9, c);
+  c.fillStyle = '#9fc2dd'; c.font = '15px "VT323", monospace'; c.textAlign = 'left'; c.textBaseline = 'top';
+  c.fillText('x', ax1.x - 4, ax1.y + 20); c.fillText('y', ay1.x + 6, ay1.y);
+  c.fillStyle = '#fff'; c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText('0', ds.ox - 8, ds.oy + 6);
   const O = ds.g2p(ds.O), Ap = ds.g2p({ x: ds.O.x + ds.A.x, y: ds.O.y + ds.A.y }), Bp = ds.g2p({ x: ds.O.x + ds.B.x, y: ds.O.y + ds.B.y }), T = ds.g2p(ds.tip);
   arrow(O.x, O.y, Ap.x, Ap.y, '#38f8ff', 5, 15, c);
   arrow(O.x, O.y, Bp.x, Bp.y, '#ff5b9e', 5, 15, c);
@@ -2192,7 +2209,7 @@ function sbVerify(){
   const ds = sbState; const fb = $('#sb-fb'); if (!ds || !fb) return;
   const comp = { x: ds.tip.x - ds.O.x, y: ds.tip.y - ds.O.y };
   if (comp.x === 3 && comp.y === -1){
-    fb.className = 'feedback good'; fb.textContent = '✅ Perfetto! A − B = (4−1; 2−3) = (3;−1): punta in O + (3;−1) = (5;2).';
+    fb.className = 'feedback good'; fb.textContent = '✅ Perfetto! A − B = (4−1; 2−3) = (3;−1): da O=(0;0) la punta è in (3;−1).';
     markSolved('sottrazione', 100); addItem('opposto'); sfx('ok');
     setTimeout(function(){ dialog('↩️ Sottrazione vettoriale ottenuta!', '<p>$\\vec A-\\vec B=\\vec A+(-\\vec B)$: si sottraono le componenti con il loro segno.</p><p>$\\vec A=(4;2)$, $\\vec B=(1;3)$ → $\\vec D=(3;-1)$.</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
   } else {
@@ -2275,10 +2292,10 @@ const CP_PROMPTS = [
   'Passo 4/4 · Parallelogramma: con A e B con la stessa coda in S, la somma A+B è la diagonale. Clicca quel punto.'
 ];
 function openComposizione(){
-  cpState = { S:{x:1,y:1}, A:{x:2,y:3}, B:{x:3,y:1}, C:{x:1,y:-2}, step:0, cell:50, ox:40, oy:370 };
+  cpState = { S:{x:0,y:0}, A:{x:2,y:3}, B:{x:3,y:1}, C:{x:1,y:-2}, step:0, cell:50, ox:40, oy:370 };
   openModal(
     '<h2>🛤️ Composizione di spostamenti</h2>' +
-    '<p>Il drone deve compiere tre spostamenti: <b>A = (2;3)</b>, <b>B = (3;1)</b>, <b>C = (1;−2)</b>, partendo da <b>S (1;1)</b>.</p>' +
+    '<p>Il drone deve compiere tre spostamenti: <b>A = (2;3)</b>, <b>B = (3;1)</b>, <b>C = (1;−2)</b>, partendo da <b>S (0;0)</b>.</p>' +
     '<div id="cp-prompt" class="mbody" style="min-height:2.6em;font-weight:700;color:#ffbe3d"></div>' +
     '<div class="puz-canvas-wrap"><canvas id="cp-canvas" width="620" height="410" style="background:#06101c;cursor:pointer;touch-action:none"></canvas></div>' +
     '<div class="feedback" id="cp-fb"></div>' +
@@ -2320,7 +2337,7 @@ function setupCpCanvas(){
         cpPrompt(); drawCpPuzzle();
         markSolved('composizione', 200); addItem('composizione');
         setTimeout(function(){
-          dialog('🛤️ Spostamento totale trovato!', '<p>Punta-coda: hai incatenato A, B e C. Lo spostamento totale è</p><p>$$\\vec R=\\vec A+\\vec B+\\vec C=(2+3+1;\\ 3+1-2)=(6;2)$$</p><p>da S(1;1) si arriva in (7;3). Col parallelogramma su A e B (stessa coda in S), la diagonale A+B arriva in (6;5) — lo stesso punto del punta-coda!</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]);
+          dialog('🛤️ Spostamento totale trovato!', '<p>Punta-coda: hai incatenato A, B e C. Lo spostamento totale è</p><p>$$\\vec R=\\vec A+\\vec B+\\vec C=(2+3+1;\\ 3+1-2)=(6;2)$$</p><p>da S(0;0) si arriva in (6;2). Col parallelogramma su A e B (stessa coda in S), la diagonale A+B arriva in (5;4) — lo stesso punto del punta-coda!</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]);
         }, 650);
       } else {
         cpPrompt(); drawCpPuzzle();
@@ -2378,7 +2395,7 @@ function drawCpPuzzle(){
   if (ds.step >= 2){ c.fillStyle = '#ff5b9e'; c.fillText('B', (A.x + B.x) / 2 + 10, Math.min(A.y, B.y) - 8); }
   if (ds.step >= 3){ c.fillStyle = '#ffbe3d'; c.fillText('C', (B.x + C.x) / 2, Math.max(B.y, C.y) + 14); }
   c.font = '14px "VT323", monospace'; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = '#9fc2dd';
-  c.fillText('S = (1;1)', 10, 402);
+  c.fillText('S = (' + ds.S.x + ';' + ds.S.y + ')', 10, 402);
   c.textAlign = 'right';
   c.fillText('Passo ' + Math.min(ds.step + 1, 4) + '/4', 610, 402);
 }
