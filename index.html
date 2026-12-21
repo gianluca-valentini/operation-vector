@@ -1645,6 +1645,8 @@ function updatePlayer(dt){
   const near = findNear();
   nearObjId = near ? near.id : null;
   if (near && near.kind === 'curiosita' && !(state.seenCurios || []).includes(near.id)){
+    // stop any pending tap-to-move: evita di riaprire la stessa curiosità arrivando al target
+    playerTarget = null; pendingObjId = null; playerMoving = false;
     openCuriosity(near.id);
   }
 }
