@@ -232,6 +232,7 @@ window.MathJax = {
         <button class="btn danger big" id="c-go">🚀 AVVIA RIENTRO</button>
       </div>
     </div>
+    <button id="skip-cutscene" class="btn ghost small hidden" style="position:absolute;right:14px;top:14px;z-index:30" onclick="skipCutscene()">⏭ Salta</button>
   </div>
 </div>
 
@@ -305,6 +306,11 @@ function sfx(name){
     case 'win': [523,659,784,1047,1319].forEach((f,i)=>tone(f,.16,'square',.055,i*.13)); break;
     case 'ring': tone(880,.1,'sine',.05); tone(880,.1,'sine',.05,.18); break;
     case 'warn': tone(440,.08,'square',.03); break;
+    case 'warp': tone(88,.5,'sawtooth',.025); tone(132,.5,'sawtooth',.02,.45); tone(176,.45,'triangle',.025,.9); tone(220,.4,'triangle',.02,1.35); break;
+    case 'alarm': for (let i=0;i<3;i++){ tone(880,.11,'square',.035,i*.5); tone(620,.11,'square',.035,i*.5+.16); } break;
+    case 'whoosh': tone(300,.9,'sawtooth',.025); tone(160,.9,'sawtooth',.02,.2); break;
+    case 'thud': tone(70,.35,'sine',.09); tone(45,.5,'sawtooth',.05,.02); break;
+    case 'pop': { const f = rand(500, 900); tone(f,.07,'triangle',.03); tone(f*1.5,.09,'triangle',.025,.07); break; }
   }
 }
 
@@ -832,21 +838,17 @@ function showStart(){
   const html =
     '<div class="title-big">OPERATION VECTOR</div>' +
     '<div class="title-sub">— RIENTRO SULLA TERRA —</div>' +
-    '<div class="story">' +
-    '<p>Anno 2187. Stai rientrando verso la Terra dopo una missione tra le stelle, quando all\'improvviso scatta l\'<span class="hl">AVARIA</span>: i sistemi di navigazione e propulsione vanno in tilt!</p>' +
-    '<p>Per salvarti dovrai esplorare <b>3 ambientazioni</b> della navicella, raccogliere oggetti e conoscenze nello <b>zaino</b>, risolvere enigmi sempre più complessi sui <b>vettori</b> e sbloccare la <b>Console di Comando Finale</b>.</p>' +
-    '<p class="muted">🎮 PC: frecce/WASD per muoverti, <span class="kbd">E</span> o <span class="kbd">Spazio</span> per interagire, oppure clicca/tocca un oggetto. 📱 Smartphone: D-pad e pulsante E.</p>' +
-    '</div>' +
+    '<p class="center muted" style="margin:10px 0 4px">Un viaggio di ritorno tra le stelle… qualcosa sta per andare storto. 🚀</p>' +
     '<div class="mfoot">' +
       (sv ? '<button class="btn ok big" onclick="continueGame()">▶ Continua Missione</button>' : '') +
-      '<button class="btn primary big" onclick="'+(sv?'askNewGame()':'newGame()')+'">🚀 Nuova Partita</button>' +
+      '<button class="btn primary big" onclick="'+(sv?'askNewGame()':'startIntroGame()')+'">🚀 Nuova Partita</button>' +
       '<button class="btn ghost" onclick="openBook(0)">📘 Libro di Teoria</button>' +
     '</div>';
   openModal(html, {closable:false});
 }
 function askNewGame(){
   dialog('Nuova partita?', '<p>Se inizi una nuova partita, il salvataggio attuale verrà sovrascritto.</p>',
-    [{label:'Annulla', cls:'ghost', fn:'showStart()'}, {label:'Sì, riparti', cls:'primary', fn:'newGame()'}]);
+    [{label:'Annulla', cls:'ghost', fn:'showStart()'}, {label:'Sì, riparti', cls:'primary', fn:'startIntroGame()'}]);
 }
 function newGame(){
   closeModal();
@@ -863,6 +865,100 @@ function continueGame(){
   state = s; state.started = true;
   closeModal(); syncScene(); updateHUD();
   toast('▶ Missione ripresa dalla ' + ROOM_LABELS[state.room]);
+}
+
+/* ------------------------------ CUTSCENE INTRO ------------------------------ */
+let cutscene = null;
+function startIntroGame(){
+  closeModal();
+  const a = ac(); if (a && a.state === 'suspended'){ try { a.resume(); } catch(e){} }
+  cutscene = { type:'intro', t0: performance.now(), boom:false, boomT:0 };
+  particles = [];
+  $('#touch-controls').classList.add('hidden');
+  const sk = $('#skip-cutscene'); if (sk) sk.classList.remove('hidden');
+  sfx('warp');
+}
+function skipCutscene(){ if (cutscene) endIntroCutscene(); }
+function endIntroCutscene(){
+  if (!cutscene) return;
+  cutscene = null;
+  const sk = $('#skip-cutscene'); if (sk) sk.classList.add('hidden');
+  $('#touch-controls').classList.remove('hidden');
+  particles = [];
+  showIntroStory();
+}
+function showIntroStory(){
+  openModal(
+    '<div class="title-big">⚠️ AVARIA ⚠️</div>' +
+    '<div class="story">' +
+    '<p>Anno 2187. Stai rientrando verso la Terra dopo una missione tra le stelle, quando all\'improvviso scatta l\'<span class="hl">AVARIA</span>: i sistemi di navigazione e propulsione vanno in tilt!</p>' +
+    '<p>Per salvarti dovrai esplorare <b>3 ambientazioni</b> della navicella, raccogliere oggetti e conoscenze nello <b>zaino</b>, risolvere enigmi sempre più complessi sui <b>vettori</b> e sbloccare la <b>Console di Comando Finale</b>.</p>' +
+    '<p class="muted">🎮 PC: frecce/WASD per muoverti, <span class="kbd">E</span> o <span class="kbd">Spazio</span> per interagire, oppure clicca/tocca un oggetto. 📱 Smartphone: D-pad e pulsante E.</p>' +
+    '</div>' +
+    '<div class="mfoot"><button class="btn primary big" onclick="startMissionAfterIntro()">🚀 Inizia la missione</button></div>',
+    { closable:false }
+  );
+}
+function startMissionAfterIntro(){ closeModal(); newGame(); }
+function updateCutscene(dt, t){
+  const cs = cutscene; if (!cs) return;
+  const elapsed = (performance.now() - cs.t0) / 1000;
+  if (cs.type === 'intro'){
+    if (!cs.boom && elapsed >= 2.1){
+      cs.boom = true; cs.boomT = performance.now();
+      sfx('explode'); sfx('alarm');
+      for (let i = 0; i < 70; i++){
+        const a2 = rand(0, Math.PI * 2), sp = rand(40, 320);
+        spawnParticle({ x: 480 + rand(-20, 20), y: 300 + rand(-20, 20), vx: Math.cos(a2)*sp, vy: Math.sin(a2)*sp, g: 120, life: rand(.4, 1.1), maxLife: 1.1, c: ['#ffbe3d','#ff5b3c','#fff2a8','#ffffff'][randi(0,3)], s: rand(3, 6) });
+      }
+    }
+    if (cs.boom && Math.random() < dt * 20){
+      spawnParticle({ x: 480 + rand(-70, 70), y: 300 + rand(-80, 40), vx: rand(-70, 70), vy: rand(-90, 20), g: 60, life: rand(.4, 1), maxLife: 1, c: Math.random() < .5 ? '#ffbe3d' : '#ff5b3c', s: rand(2, 4) });
+    }
+    if (elapsed >= 4.4) endIntroCutscene();
+  }
+}
+function drawIntroCutscene(t){
+  const cs = cutscene; if (!cs) return;
+  const elapsed = (performance.now() - cs.t0) / 1000;
+  if (!cs.boom){
+    ctx.fillStyle = '#03060f'; ctx.fillRect(0, 0, W, H);
+    drawStars(t);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 64; i++){
+      const speed = 520 + (i % 7) * 90;
+      const x = ((i * 173.3 - elapsed * speed) % (W + 240) + (W + 240)) % (W + 240) - 120;
+      const y = 20 + ((i * 97) % (H - 40));
+      const len = 30 + (i % 6) * 16;
+      ctx.strokeStyle = 'rgba(180,225,255,' + (0.25 + (i % 5) * 0.12).toFixed(2) + ')';
+      ctx.lineWidth = (i % 3 === 0) ? 3 : 2;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len, y); ctx.stroke();
+    }
+    drawShip(460, 285 + Math.sin(t * 2.2) * 6, 1.7, true);
+    ctx.fillStyle = 'rgba(6,14,26,.7)'; roundRect(200, 498, 560, 48, 10); ctx.fill();
+    TXT('ANNO 2187 · RIENTRO VERSO LA TERRA', 480, 514, 17, '#8fd8ff', 'center', 'Press Start 2P');
+    TXT('motori al massimo... quasi a casa!', 480, 536, 20, '#9fc2dd', 'center');
+  } else {
+    const bt = cs.boomT ? (performance.now() - cs.boomT) / 1000 : 0;
+    const shake = bt < 1.4 ? (1.4 - bt) * 9 : 1;
+    ctx.save();
+    ctx.translate(rand(-shake, shake), rand(-shake, shake));
+    drawSpaceBg(t);
+    ctx.save();
+    ctx.translate(480, 300);
+    ctx.rotate(0.22 + Math.sin(bt * 9) * 0.04);
+    drawShip(0, 0, 1.7, false);
+    ctx.restore();
+    drawParticles();
+    const fl = clamp(1 - bt / 0.6, 0, 1);
+    if (fl > 0){ ctx.fillStyle = 'rgba(255,150,40,' + (fl * 0.75).toFixed(3) + ')'; ctx.fillRect(-30, -30, W + 60, H + 60); }
+    else { const alarm = (Math.sin(t * 9) > 0) ? 0.12 : 0.04; ctx.fillStyle = 'rgba(255,40,60,' + alarm + ')'; ctx.fillRect(-30, -30, W + 60, H + 60); }
+    const blink = Math.sin(t * 10) > 0;
+    TXT('AVARIA!', 480, 110, 30, blink ? '#ff3b5c' : '#ffbe3d', 'center', 'Press Start 2P');
+    TXT('Sistemi di navigazione e propulsione in tilt!', 480, 160, 22, '#ffd7dd', 'center');
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,59,92,' + (blink ? 0.8 : 0.35) + ')'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, W - 10, H - 10);
+  }
 }
 
 /* =========================================================================
@@ -1655,6 +1751,7 @@ function update(dt, t){
   gameT = t;
   updateParticles(dt);
   if (fadeFlash > 0) fadeFlash = Math.max(0, fadeFlash - dt * 2.5);
+  if (cutscene){ updateCutscene(dt, t); return; }
   if (!state.started) return;
   autoSaveT -= dt;
   if (autoSaveT <= 0){ autoSaveT = 1.5; if (state.room < 3) save(); }
@@ -1680,6 +1777,7 @@ loop.last = 0;
 /* -------- render -------- */
 function render(t){
   ctx.clearRect(0, 0, W, H);
+  if (cutscene && cutscene.type === 'intro'){ drawIntroCutscene(t); return; }
   if (!state.started){ drawSpaceBg(t); return; }
   if (state.room === 3){
     if (anim && anim.type === 'explosion') drawExplosion(t);
@@ -2878,10 +2976,10 @@ function showExplosionProf(){
     [{ label:'↺ Riavvolgi e riprova', cls:'primary', fn:'retryConsole()' }], { closable:false });
 }
 function startLanding(){
-  anim = { type:'landing', t0: performance.now(), spawned:false, shown:false, confettiT:0 };
+  anim = { type:'landing', t0: performance.now(), spawned:false, shown:false, confettiT:0, fwT:0.5, touchSfx:false, winSfx:false };
   $('#console-ui').classList.add('hidden');
   addScore(200); save(); updateHUD();
-  sfx('win');
+  sfx('whoosh');
   particles = [];
 }
 function showVictory(){
@@ -2924,7 +3022,7 @@ function showVictory(){
 }
 function closeVictory(){
   closeModal();
-  anim = { type:'landing', t0: performance.now() - 5000, spawned:true, shown:true, confettiT: 0 };
+  anim = { type:'landing', t0: performance.now() - 5000, spawned:true, shown:true, confettiT: 0, fwT: 0.6, touchSfx: true, winSfx: true };
 }
 function updateAnim(dt, t){
   if (!anim) return;
@@ -2932,12 +3030,26 @@ function updateAnim(dt, t){
   if (anim.type === 'explosion'){
     if (elapsed > 1.55 && !anim.shown){ anim.shown = true; showExplosionProf(); }
   } else if (anim.type === 'landing'){
+    if (elapsed >= 1.35 && !anim.touchSfx){ anim.touchSfx = true; sfx('thud'); }
+    if (elapsed >= 1.65 && !anim.winSfx){ anim.winSfx = true; sfx('win'); }
     if (elapsed > 1.2){
       anim.confettiT -= dt;
       if (anim.confettiT <= 0){
         anim.confettiT = 0.06;
         const cols = ['#ffbe3d','#38f8ff','#ff5b9e','#45ff8a','#b388ff','#ffffff'];
         spawnParticle({ x:rand(0,W), y:rand(-30,20), vx:rand(-70,70), vy:rand(30,120), g:25, life:rand(2.2,4), maxLife:4, c:cols[randi(0,cols.length-1)], s:rand(3,6) });
+      }
+    }
+    if (elapsed > 1.5){
+      anim.fwT -= dt;
+      if (anim.fwT <= 0){
+        anim.fwT = 0.55;
+        sfx('pop');
+        const cx = rand(120, W - 120), cy = rand(90, 280), col = ['#ffbe3d','#38f8ff','#ff5b9e','#45ff8a','#b388ff','#ffffff'][randi(0,5)];
+        for (let i = 0; i < 26; i++){
+          const a2 = (Math.PI * 2 * i) / 26, sp = rand(80, 190);
+          spawnParticle({ x: cx, y: cy, vx: Math.cos(a2) * sp, vy: Math.sin(a2) * sp, g: 90, life: rand(.8, 1.3), maxLife: 1.3, c: col, s: rand(3, 5) });
+        }
       }
     }
     if (elapsed > 2.8 && !anim.shown){ anim.shown = true; state.finished = true; save(); updateHUD(); showVictory(); }
@@ -3004,7 +3116,8 @@ function drawLanding(t){
       R(px - 13, py - 24, 5, 12, '#f2c49b'); R(px + 8, py - 24, 5, 12, '#f2c49b');
     }
     drawParticles();
-    TXT('ATTERRAGGIO RIUSCITO!', 480, 60, 22, '#9bffc4', 'center', 'Press Start 2P');
+    TXT('ATTERRAGGIO RIUSCITO!', 480, 52, 20, '#9bffc4', 'center', 'Press Start 2P');
+    TXT('MISSIONE COMPIUTA!', 480, 84, 20, (Math.sin(t * 6) > 0 ? '#ffbe3d' : '#9bffc4'), 'center', 'Press Start 2P');
   }
 }
 

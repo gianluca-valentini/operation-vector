@@ -66,7 +66,7 @@ Avvicinandoti a 15 piccoli «datapad» viola (già letti = ✓) si aprono schede
 - **Zaino** con oggetti da esaminare e **crafting** (combina le componenti!)
 - **Libro di teoria** con formule in LaTeX (MathJax)
 - **Prof al telefono**: suggerimenti contestuali su 2 livelli, con ritratto SVG
-- **Audio retro** sintetizzato (Web Audio API) con mute
+- **Audio retro** sintetizzato (Web Audio API) con mute: motori, boato, allarme, atterraggio, fanfara, fuochi
 - **Salvataggio automatico** (`localStorage`), **codice di salvataggio** Base64 (esporta/importa), azzeramento
 - **Report missione PDF** (jsPDF) con punteggio, errori, aiuti e oggetti
 - Responsive, fruibile da desktop e smartphone
