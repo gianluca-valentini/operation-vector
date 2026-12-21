@@ -413,7 +413,7 @@ const BOOK = [
 
 const HINTS = {
   pannello: { l1:'Scalare = solo un numero. Vettore = numero + direzione + verso. Chiediti: «mi serve sapere dove punta?»', l2:'Sono vettori: forza, velocità, spostamento, accelerazione. Sono scalari: temperatura, massa, tempo, energia.' },
-  drone: { l1:'Usa il metodo punta-coda: la coda del secondo vettore deve stare sulla punta del primo.', l2:'Trascina la punta di A fino a (3;4) = (1;1)+(2;3), poi la punta di B fino al generatore (6;5) = (3;4)+(3;1).' },
+  drone: { l1:'Usa il metodo punta-coda: la coda del secondo vettore deve stare sulla punta del primo. Trascina le punte bianche (o tocca la griglia col vettore selezionato).', l2:'Porta la punta di A su (3;4), cioè A = (2;3) = (3;4)−(1;1); poi porta la punta di B sul generatore G (6;5), cioè B = (3;1).' },
   porta0: { l1:'La porta stagna non si apre senza una chiave… prova a risolvere il terminale del drone.', l2:'Il terminale del drone è il pannello rotondo più a destra nella stanza.' },
   terminale_x: { l1:'La componente orizzontale è quella «adiacente» all\'angolo θ: quale funzione goniometrica usa il lato adiacente?', l2:'$v_x = v\\cos\\theta = 10\\cos 30^\\circ = 5\\sqrt3\\approx 8{,}66$. Il seno darebbe la componente verticale!' },
   terminale_y: { l1:'La componente verticale è quella «opposta» all\'angolo θ: quale funzione goniometrica usa il cateto opposto?', l2:'$v_y = v\\sin\\theta = 10\\sin 30^\\circ = 5$. Attenzione a non scambiarla con $v_x$.' },
@@ -1484,12 +1484,20 @@ function pannVerify(){
 let droneState = null;
 function openDrone(){
   droneState = {
-    S:{x:1,y:1}, T:{x:6,y:5}, A:{x:3,y:2}, B:{x:4,y:5},
-    cell:50, ox:40, oy:370, drag:null
+    S:{x:1,y:1}, T:{x:6,y:5},
+    A:{x:2,y:1},   // componenti di A: punta in S+A = (3;2)
+    B:{x:1,y:3},   // componenti di B: punta in S+A+B = (4;5)
+    cell:50, ox:40, oy:370, drag:null, sel:'A'
   };
   openModal(
     '<h2>🛰️ Terminale del Drone — metodo punta-coda</h2>' +
-    '<p>Trascina la <b>punta del vettore A</b> (azzurro) e poi la <b>punta del vettore B</b> (rosa, che parte dalla punta di A!) per portare il drone dal punto <b>S</b> al generatore <b>G</b>. Ogni quadretto = 1 unità.</p>' +
+    '<p>Porta il drone dal punto <b>S (1;1)</b> al generatore <b>G (6;5)</b> usando i due vettori <b style="color:#38f8ff">A</b> e <b style="color:#ff5b9e">B</b>: B parte <i>dalla punta di A</i> (metodo punta-coda). Ogni quadretto = 1 unità.</p>' +
+    '<p class="muted">Trascina le <b>punte bianche</b> con mouse/dito, oppure seleziona un vettore e tocca la griglia per spostarne la punta.</p>' +
+    '<div class="row" style="margin-bottom:6px">' +
+      '<span class="muted">Vettore da spostare:</span>' +
+      '<button class="btn small ok" id="drone-sel-A" onclick="droneSelect(\'A\')">A</button>' +
+      '<button class="btn small ghost" id="drone-sel-B" onclick="droneSelect(\'B\')">B</button>' +
+    '</div>' +
     '<div class="puz-canvas-wrap"><canvas id="drone-canvas" width="620" height="410" style="background:#06101c;cursor:pointer;touch-action:none"></canvas></div>' +
     '<div class="legend"><span><b style="color:#38f8ff">A</b> parte da S</span><span><b style="color:#ff5b9e">B</b> parte dalla punta di A</span><span><b style="color:#ffbe3d">R = A + B</b> va da S alla punta di B</span></div>' +
     '<div class="feedback" id="drone-fb"></div>' +
@@ -1498,36 +1506,61 @@ function openDrone(){
   );
   setupDroneCanvas();
 }
+function droneSelect(which){
+  if (!droneState) return;
+  droneState.sel = which;
+  const a = $('#drone-sel-A'), b = $('#drone-sel-B');
+  if (a && b){
+    a.className = 'btn small ' + (which === 'A' ? 'ok' : 'ghost');
+    b.className = 'btn small ' + (which === 'B' ? 'ok' : 'ghost');
+  }
+  sfx('click');
+}
+function droneTips(){
+  const ds = droneState;
+  return {
+    Atip: { x: ds.S.x + ds.A.x, y: ds.S.y + ds.A.y },
+    Btip: { x: ds.S.x + ds.A.x + ds.B.x, y: ds.S.y + ds.A.y + ds.B.y }
+  };
+}
 function setupDroneCanvas(){
   const cv = $('#drone-canvas');
   if (!cv || !droneState) return;
   const ds = droneState;
   ds.g2p = function(p){ return { x: ds.ox + p.x * ds.cell, y: ds.oy - p.y * ds.cell }; };
-  ds.p2g = function(px, py){
-    return { x: clamp(Math.round((px - ds.ox) / ds.cell), 0, 11), y: clamp(Math.round((ds.oy - py) / ds.cell), 0, 7) };
-  };
+  ds.p2g = function(px, py){ return { x: clamp(Math.round((px - ds.ox) / ds.cell), 0, 11), y: clamp(Math.round((ds.oy - py) / ds.cell), 0, 7) }; };
   function evPt(ev){
     const r = cv.getBoundingClientRect();
     const rw = r.width || cv.width, rh = r.height || cv.height;
     return { x: (ev.clientX - r.left) * (cv.width / rw), y: (ev.clientY - r.top) * (cv.height / rh) };
   }
+  function moveTip(which, g){
+    if (which === 'A'){ ds.A = { x: g.x - ds.S.x, y: g.y - ds.S.y }; }
+    else {
+      const ax = ds.S.x + ds.A.x, ay = ds.S.y + ds.A.y;
+      ds.B = { x: g.x - ax, y: g.y - ay };
+    }
+  }
   cv.addEventListener('pointerdown', function(ev){
     if (!document.body.contains(cv)) return;
     ev.preventDefault();
     const pt = evPt(ev);
-    const a = ds.g2p(ds.A), b = ds.g2p(ds.B);
+    const tips = droneTips();
+    const a = ds.g2p(tips.Atip), b = ds.g2p(tips.Btip);
     const da = Math.hypot(pt.x - a.x, pt.y - a.y), db = Math.hypot(pt.x - b.x, pt.y - b.y);
-    if (da <= ds.cell * 0.9 && da <= db) ds.drag = 'A';
-    else if (db <= ds.cell * 0.9) ds.drag = 'B';
-    else ds.drag = null;
+    if (da <= ds.cell * 0.9 && da <= db){ ds.drag = 'A'; ds.sel = 'A'; droneSelect('A'); }
+    else if (db <= ds.cell * 0.9){ ds.drag = 'B'; ds.sel = 'B'; droneSelect('B'); }
+    else {
+      ds.drag = ds.sel; // tocco/click sulla griglia: sposta la punta del vettore selezionato
+      moveTip(ds.drag, ds.p2g(pt.x, pt.y));
+    }
     if (ds.drag && cv.setPointerCapture){ try { cv.setPointerCapture(ev.pointerId); } catch(e){} }
     drawDronePuzzle();
   });
   cv.addEventListener('pointermove', function(ev){
     if (!ds.drag) return;
     const pt = evPt(ev);
-    const g = ds.p2g(pt.x, pt.y);
-    if (ds.drag === 'A') ds.A = g; else ds.B = g;
+    moveTip(ds.drag, ds.p2g(pt.x, pt.y));
     drawDronePuzzle();
   });
   cv.addEventListener('pointerup', function(){ ds.drag = null; });
@@ -1544,7 +1577,7 @@ function drawDronePuzzle(){
     const p = ds.g2p({x:x, y:0});
     c.strokeStyle = x === 0 ? '#3b6e99' : '#17324a'; c.lineWidth = x === 0 ? 2 : 1;
     c.beginPath(); c.moveTo(p.x + 0.5, ds.g2p({x:0,y:7}).y); c.lineTo(p.x + 0.5, ds.g2p({x:0,y:0}).y); c.stroke();
-    if (x % 1 === 0) { c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace'; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(x), p.x, ds.oy + 6); }
+    c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace'; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(x), p.x, ds.oy + 6);
   }
   for (let y = 0; y <= 7; y++){
     const p = ds.g2p({x:0, y:y});
@@ -1552,45 +1585,50 @@ function drawDronePuzzle(){
     c.beginPath(); c.moveTo(ds.g2p({x:0,y:0}).x, p.y + 0.5); c.lineTo(ds.g2p({x:11,y:0}).x, p.y + 0.5); c.stroke();
     c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(y), ds.g2p({x:0,y:0}).x - 8, p.y);
   }
-  // punti S e G
-  const S = ds.g2p(ds.S), G = ds.g2p(ds.T), Ap = ds.g2p(ds.A), Bp = ds.g2p(ds.B);
+  const tips = droneTips();
+  const S = ds.g2p(ds.S), G = ds.g2p(ds.T), Ap = ds.g2p(tips.Atip), Bp = ds.g2p(tips.Btip);
+  // risultante R (tratteggiata) da S alla punta di B
+  c.save(); c.strokeStyle = 'rgba(255,190,61,.8)'; c.lineWidth = 3; c.setLineDash([9,6]);
+  c.beginPath(); c.moveTo(S.x, S.y); c.lineTo(Bp.x, Bp.y); c.stroke(); c.setLineDash([]);
+  arrow(S.x, S.y, Bp.x, Bp.y, 'rgba(255,190,61,.9)', 3, 12, c);
+  c.restore();
+  // vettori A e B
+  arrow(S.x, S.y, Ap.x, Ap.y, '#38f8ff', 5, 15, c);
+  arrow(Ap.x, Ap.y, Bp.x, Bp.y, '#ff5b9e', 5, 15, c);
+  // punto di partenza S
   c.fillStyle = '#38f8ff'; c.fillRect(S.x - 8, S.y - 8, 16, 16);
   c.fillStyle = '#02131e'; c.font = 'bold 13px "VT323", monospace'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('S', S.x, S.y + 1);
   // generatore G
   c.fillStyle = '#45ff8a'; c.beginPath(); c.arc(G.x, G.y, 13, 0, Math.PI*2); c.fill();
   c.fillStyle = '#053018'; c.fillText('G', G.x, G.y + 1);
   c.strokeStyle = 'rgba(69,255,138,.55)'; c.lineWidth = 2; c.setLineDash([5,4]); c.beginPath(); c.arc(G.x, G.y, 20 + 4*Math.sin(gameT*4), 0, Math.PI*2); c.stroke(); c.setLineDash([]);
-  // risultante R (tratteggiata)
-  c.save(); c.strokeStyle = 'rgba(255,190,61,.75)'; c.lineWidth = 3; c.setLineDash([9,6]);
-  c.beginPath(); c.moveTo(S.x, S.y); c.lineTo(Bp.x, Bp.y); c.stroke(); c.setLineDash([]);
-  // freccia R
-  arrow(S.x, S.y, Bp.x, Bp.y, 'rgba(255,190,61,.85)', 3, 12, c);
-  c.restore();
-  // vettore A
-  arrow(S.x, S.y, Ap.x, Ap.y, '#38f8ff', 5, 15, c);
-  // vettore B (punta-coda)
-  arrow(Ap.x, Ap.y, Bp.x, Bp.y, '#ff5b9e', 5, 15, c);
-  // maniglie
-  [[Ap, '#38f8ff'], [Bp, '#ff5b9e']].forEach(function(pair){
-    const p = pair[0]; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(p.x, p.y, 7, 0, Math.PI*2); c.fill();
+  // maniglie (punte trascinabili)
+  [[Ap, '#38f8ff', 'A'], [Bp, '#ff5b9e', 'B']].forEach(function(pair){
+    const p = pair[0];
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(p.x, p.y, 9, 0, Math.PI*2); c.fill();
     c.strokeStyle = pair[1]; c.lineWidth = 3; c.stroke();
+    if (ds.sel === pair[2]){
+      c.strokeStyle = 'rgba(255,190,61,.95)'; c.lineWidth = 2;
+      c.beginPath(); c.arc(p.x, p.y, 14 + 2*Math.sin(gameT*5), 0, Math.PI*2); c.stroke();
+    }
   });
   // etichette
   c.font = 'bold 18px "VT323", monospace'; c.textAlign='center'; c.textBaseline='bottom';
   c.fillStyle = '#38f8ff'; c.fillText('A', (S.x + Ap.x)/2, (S.y + Ap.y)/2 - 8);
   c.fillStyle = '#ff5b9e'; c.fillText('B', (Ap.x + Bp.x)/2, (Ap.y + Bp.y)/2 - 8);
   c.fillStyle = '#ffbe3d'; c.fillText('R', (S.x + Bp.x)/2 + 14, (S.y + Bp.y)/2 - 8);
-  c.font = '14px "VT323", monospace'; c.textAlign='left'; c.textBaseline='bottom';
-  c.fillStyle = '#9fc2dd';
-  c.fillText('A = (' + ds.A.x + '; ' + ds.A.y + ')', 10, 402);
-  c.textAlign='right'; c.fillText('B = (' + ds.B.x + '; ' + ds.B.y + ')', 610, 402);
+  c.font = '14px "VT323", monospace'; c.textBaseline='bottom';
+  c.textAlign='left'; c.fillStyle = '#9fc2dd';
+  c.fillText('A = (' + ds.A.x + '; ' + ds.A.y + ') → punta (' + tips.Atip.x + '; ' + tips.Atip.y + ')', 10, 402);
+  c.textAlign='right';
+  c.fillText('B = (' + ds.B.x + '; ' + ds.B.y + ') → punta (' + tips.Btip.x + '; ' + tips.Btip.y + ')', 610, 402);
 }
 function droneVerify(){
   const ds = droneState; const fb = $('#drone-fb');
   if (!ds || !fb) return;
-  if (ds.A.x === 3 && ds.A.y === 4 && ds.B.x === 6 && ds.B.y === 5){
+  if (ds.A.x === 2 && ds.A.y === 3 && ds.B.x === 3 && ds.B.y === 1){
     fb.className = 'feedback good';
-    fb.textContent = '✅ Rotta corretta! A = (2;3) e B = (3;1): S + A + B = (1;1) + (2;3) + (3;1) = (6;5).';
+    fb.textContent = '✅ Rotta corretta! A = (2;3), B = (3;1): S + A + B = (1;1) + (2;3) + (3;1) = (6;5).';
     markSolved('drone', 150); addItem('righello'); addItem('chiave_lab'); sfx('ok');
     setTimeout(function(){
       dialog('🛰️ Rotta tracciata!', '<p>Il drone raggiunge il generatore: avaria del Ponte rientrata!</p><p>Nello zaino hai ottenuto il <b>Righello/Goniometro Vettoriale</b> e la <b>Chiave del Laboratorio</b>.</p><p>Ora puoi aprire la <b>porta stagna</b> e passare al Laboratorio.</p>', [{ label:'Continua', cls:'primary', fn:'closeModal()' }]);
