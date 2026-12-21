@@ -457,7 +457,7 @@ const BOOK = [
 
 const HINTS = {
   pannello: { l1:'Scalare = solo un numero. Vettore = numero + direzione + verso. Chiediti: «mi serve sapere dove punta?»', l2:'Sono vettori: forza, velocità, spostamento, accelerazione. Sono scalari: temperatura, massa, tempo, energia.' },
-  drone: { l1:'Usa il metodo punta-coda: la coda del secondo vettore deve stare sulla punta del primo. Trascina le punte bianche (o tocca la griglia col vettore selezionato).', l2:'Porta la punta di A in S+A = (0;0)+(2;3) = (2;3); poi la punta di B in S+A+B = (2;3)+(3;1) = (5;4) = G. Trascina le punte bianche, oppure tocca la griglia col vettore selezionato.' },
+  drone: { l1:'Metodo punta-coda: la coda di B sta sulla punta di A; il vettore risultante R va da S alla punta di B e deve finire su G. A e B li scegli tu: conta solo che A + B sia lo spostamento totale!', l2:'Lo spostamento totale è G − S = (5;4) − (0;0) = (5;4). Scegli due vettori interi con somma (5;4): per esempio A=(2;3) e B=(3;1), oppure A=(5;0) e B=(0;4), ecc.' },
   porta0: { l1:'La porta stagna non si apre senza una chiave… prova a risolvere il terminale del drone.', l2:'Il terminale del drone è il pannello rotondo più a destra nella stanza.' },
   terminale_x: { l1:'La componente orizzontale è quella «adiacente» all\'angolo θ: quale funzione goniometrica usa il lato adiacente?', l2:'$v_x = v\\cos\\theta = 10\\cos 30^\\circ = 5\\sqrt3\\approx 8{,}66$. Il seno darebbe la componente verticale!' },
   terminale_y: { l1:'La componente verticale è quella «opposta» all\'angolo θ: quale funzione goniometrica usa il cateto opposto?', l2:'$v_y = v\\sin\\theta = 10\\sin 30^\\circ = 5$. Attenzione a non scambiarla con $v_x$.' },
@@ -1618,7 +1618,7 @@ function openDrone(){
   };
   openModal(
     '<h2>🛰️ Terminale del Drone — metodo punta-coda</h2>' +
-    '<p>Il drone deve compiere due spostamenti: <b style="color:#38f8ff">A = (2;3)</b> e <b style="color:#ff5b9e">B = (3;1)</b>. Posiziona A con la coda in <b>S (0;0)</b> e B con la coda sulla punta di A (metodo punta-coda), fino a raggiungere il generatore <b>G (5;4)</b>. Ogni quadretto = 1 unità.</p>' +
+    '<p>Il drone parte da <b>S (0;0)</b> e deve raggiungere il generatore <b>G (5;4)</b> con <b>due spostamenti</b> <b style="color:#38f8ff">A</b> e <b style="color:#ff5b9e">B</b> incatenati con il metodo punta-coda: A con la coda in S, B con la coda sulla punta di A. Scegli tu A e B: va bene qualsiasi coppia di vettori interi con <b>A + B = (5;4)</b>! Ogni quadretto = 1 unità.</p>' +
     '<p class="muted">Trascina le <b>punte bianche</b> con mouse/dito, oppure seleziona un vettore e tocca la griglia per spostarne la punta.</p>' +
     '<div class="row" style="margin-bottom:6px">' +
       '<span class="muted">Vettore da spostare:</span>' +
@@ -1668,9 +1668,6 @@ function setupDroneCanvas(){
       ds.B = { x: g.x - ax, y: g.y - ay };
     }
   }
-  function autoAdvanceDrone(){
-    if (ds.A.x === 2 && ds.A.y === 3 && !(ds.B.x === 3 && ds.B.y === 1) && ds.sel === 'A') droneSelect('B');
-  }
   cv.addEventListener('pointerdown', function(ev){
     if (!document.body.contains(cv)) return;
     ev.preventDefault();
@@ -1696,7 +1693,7 @@ function setupDroneCanvas(){
     moveTip(ds.drag, ds.p2g(pt.x, pt.y));
     drawDronePuzzle();
   });
-  cv.addEventListener('pointerup', function(){ if (ds.drag){ ds.drag = null; autoAdvanceDrone(); drawDronePuzzle(); } });
+  cv.addEventListener('pointerup', function(){ if (ds.drag){ const was = ds.drag; ds.drag = null; if (was === 'A' && !(ds.A.x === 0 && ds.A.y === 0)) droneSelect('B'); drawDronePuzzle(); } });
   cv.addEventListener('pointercancel', function(){ ds.drag = null; });
   drawDronePuzzle();
 }
@@ -1751,25 +1748,30 @@ function drawDronePuzzle(){
   c.fillStyle = '#ff5b9e'; c.fillText('B', (Ap.x + Bp.x)/2, (Ap.y + Bp.y)/2 - 8);
   c.fillStyle = '#ffbe3d'; c.fillText('R', (S.x + Bp.x)/2 + 14, (S.y + Bp.y)/2 - 8);
   c.font = '14px "VT323", monospace'; c.textBaseline='bottom';
-  const okA = (ds.A.x === 2 && ds.A.y === 3), okB = (ds.B.x === 3 && ds.B.y === 1);
-  c.textAlign='left'; c.fillStyle = okA ? '#45ff8a' : '#9fc2dd';
-  c.fillText('A = (' + ds.A.x + '; ' + ds.A.y + ') → punta (' + tips.Atip.x + '; ' + tips.Atip.y + ')' + (okA ? ' ✓' : ''), 10, 402);
+  const okB = (tips.Btip.x === ds.T.x && tips.Btip.y === ds.T.y);
+  c.textAlign='left'; c.fillStyle = '#38f8ff';
+  c.fillText('A = (' + ds.A.x + '; ' + ds.A.y + ') → punta (' + tips.Atip.x + '; ' + tips.Atip.y + ')', 10, 402);
   c.textAlign='right'; c.fillStyle = okB ? '#45ff8a' : '#9fc2dd';
-  c.fillText('B = (' + ds.B.x + '; ' + ds.B.y + ') → punta (' + tips.Btip.x + '; ' + tips.Btip.y + ')' + (okB ? ' ✓' : ''), 610, 402);
+  c.fillText('B = (' + ds.B.x + '; ' + ds.B.y + ') → punta (' + tips.Btip.x + '; ' + tips.Btip.y + ')' + (okB ? ' ✓ = G' : ''), 610, 402);
 }
 function droneVerify(){
   const ds = droneState; const fb = $('#drone-fb');
   if (!ds || !fb) return;
-  if (ds.A.x === 2 && ds.A.y === 3 && ds.B.x === 3 && ds.B.y === 1){
+  const tips = droneTips();
+  const aNull = (ds.A.x === 0 && ds.A.y === 0), bNull = (ds.B.x === 0 && ds.B.y === 0);
+  const atGoal = (tips.Btip.x === ds.T.x && tips.Btip.y === ds.T.y);
+  if (atGoal && !aNull && !bNull){
     fb.className = 'feedback good';
-    fb.textContent = '✅ Rotta corretta! A = (2;3), B = (3;1): S + A + B = (0;0) + (2;3) + (3;1) = (5;4).';
+    fb.textContent = '✅ Rotta corretta! A = (' + ds.A.x + ';' + ds.A.y + '), B = (' + ds.B.x + ';' + ds.B.y + '): S + A + B = (' + tips.Btip.x + ';' + tips.Btip.y + ') = G.';
     markSolved('drone', 150); addItem('righello'); addItem('chiave_lab'); sfx('ok');
     setTimeout(function(){
-      dialog('🛰️ Rotta tracciata!', '<p>Il drone raggiunge il generatore: avaria del Ponte rientrata!</p><p>Nello zaino hai ottenuto il <b>Righello/Goniometro Vettoriale</b> e la <b>Chiave del Laboratorio</b>.</p><p>Ora puoi aprire la <b>porta stagna</b> e passare al Laboratorio.</p>', [{ label:'Continua', cls:'primary', fn:'closeModal()' }]);
+      dialog('🛰️ Rotta tracciata!', '<p>Il drone arriva al generatore: $\\vec A+\\vec B=(5;4)$.</p><p>Hai scelto <b>A = (' + ds.A.x + ';' + ds.A.y + ')</b> e <b>B = (' + ds.B.x + ';' + ds.B.y + ')</b>. Non c\'era una sola soluzione: col punta-coda va bene qualsiasi coppia di spostamenti interi con somma $(5;4)$!</p><p>Nello zaino hai ottenuto il <b>Righello/Goniometro Vettoriale</b> e la <b>Chiave del Laboratorio</b>.</p><p>Ora puoi aprire la <b>porta stagna</b> e passare al Laboratorio.</p>', [{ label:'Continua', cls:'primary', fn:'closeModal()' }]);
     }, 700);
   } else {
     fb.className = 'feedback bad';
-    fb.textContent = '❌ Il drone non arriva al generatore! Ricorda: A=(2;3) e B=(3;1); nel punta-coda la punta di A è in S+A e la punta di B è in S+A+B.';
+    if (aNull) fb.textContent = '❌ Il vettore A è nullo: sposta la punta di A in un punto diverso da S.';
+    else if (bNull) fb.textContent = '❌ Il vettore B è nullo: sposta la punta di B in un punto diverso dalla punta di A.';
+    else fb.textContent = '❌ La punta di B non è sul generatore: il vettore risultante R = A + B deve andare da S a G(5;4).';
     addError();
   }
 }
@@ -2008,7 +2010,7 @@ function eqVerify(){
 /* -------- 9) Amplificatore scalare -------- */
 let scState = null;
 function openScalare(){
-  scState = { O:{x:0,y:0}, v:{x:2,y:1}, k:3, tip:{x:4,y:2}, cell:50, ox:40, oy:370, drag:false };
+  scState = { O:{x:0,y:0}, v:{x:2,y:1}, k:3, tip:{x:4,y:3}, cell:50, ox:40, oy:370, drag:false };
   openModal(
     '<h2>✖️ Amplificatore scalare</h2>' +
     '<p>Il propulsore genera il vettore $\\vec v = 2\\hat i + 1\\hat j$, cioè $(2;1)$. Il comando imposta $k = 3$: posiziona il vettore <b>$k\\vec v$</b> (il triplo di $\\vec v$: stessa direzione e verso, modulo triplo).</p>' +
@@ -2057,10 +2059,13 @@ function drawScPuzzle(){
     c.fillStyle = '#5b83a6'; c.font = '14px "VT323", monospace'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(y), ds.g2p({x:0,y:0}).x - 8, p.y);
   }
   const O = ds.g2p(ds.O), V = ds.g2p({ x: ds.O.x + ds.v.x, y: ds.O.y + ds.v.y }), T = ds.g2p(ds.tip);
-  arrow(O.x, O.y, V.x, V.y, '#38f8ff', 5, 15, c);
+  // k·v candidato (giallo) sotto, poi v (azzurro) sopra: così v resta visibile anche se collineare
+  arrow(O.x, O.y, T.x, T.y, '#ffbe3d', 6, 16, c);
+  c.font = 'bold 17px "VT323", monospace'; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = '#ffbe3d';
+  c.fillText('k·v', T.x + 12, T.y + 4);
+  arrow(O.x, O.y, V.x, V.y, '#38f8ff', 4, 13, c);
   c.font = 'bold 18px "VT323", monospace'; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillStyle = '#38f8ff';
-  c.fillText('v = (2;1)', (O.x + V.x) / 2, Math.min(O.y, V.y) - 10);
-  arrow(O.x, O.y, T.x, T.y, '#ffbe3d', 5, 15, c);
+  c.fillText('v = (2;1)', (O.x + V.x) / 2 + 4, Math.min(O.y, V.y) - 10);
   c.fillStyle = '#ffffff'; c.beginPath(); c.arc(T.x, T.y, 9, 0, Math.PI * 2); c.fill();
   c.strokeStyle = '#ffbe3d'; c.lineWidth = 3; c.stroke();
   c.fillStyle = '#38f8ff'; c.fillRect(O.x - 6, O.y - 6, 12, 12);
