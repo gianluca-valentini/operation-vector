@@ -347,17 +347,17 @@ function addError(){
 const ITEMS = {
   badge_freccia: { icon:'🧭', name:'Badge Freccia Orientata', desc:'Un vettore è caratterizzato da <b>modulo</b> (lunghezza), <b>direzione</b> (la retta su cui giace) e <b>verso</b> (da dove punta la freccia).' },
   righello: { icon:'📐', name:'Righello/Goniometro Vettoriale', desc:'Strumento per misurare moduli e angoli: serve per tracciare e sommare i vettori con il metodo punta-coda e la regola del parallelogramma.' },
-  chiave_lab: { icon:'🗝️', name:'Chiave del Laboratorio', desc:'Sblocca la porta stagna del Ponte e apre l\'accesso al Laboratorio di Fisica Moderno.' },
+  chiave_lab: { icon:'🗝️', name:'Chiave del Laboratorio', desc:'Trofèo del Ponte, ottenuto dal Terminale del Drone. La porta stagna però si apre solo quando TUTTI i quesiti della stanza sono risolti!' },
   comp_vx: { icon:'➡️', name:'Componente vₓ', desc:'La componente orizzontale di un vettore: $v_x = v\\cos\\theta$. Con $v=10$ e $\\theta=30^\\circ$: $v_x = 10\\cos 30^\\circ \\approx 8{,}66$.' },
   comp_vy: { icon:'⬆️', name:'Componente v_y', desc:'La componente verticale di un vettore: $v_y = v\\sin\\theta$. Con $v=10$ e $\\theta=30^\\circ$: $v_y = 10\\sin 30^\\circ = 5$.' },
   vettore: { icon:'📦', name:'Vettore scomposto', desc:'Le due componenti combinate: il vettore $\\vec v = v_x\\hat i + v_y\\hat j$ con $v_x\\approx 8{,}66$ e $v_y=5$. Il suo modulo è $v=\\sqrt{v_x^2+v_y^2}=10$.' },
   prisma: { icon:'🔺', name:'Prisma sin/cos', desc:'Prisma che proietta un vettore sugli assi: $\\cos\\theta$ dà la proiezione sull\'asse $x$, $\\sin\\theta$ quella sull\'asse $y$.' },
-  pass_hangar: { icon:'🎫', name:'Pass per l\'Hangar Propulsori', desc:'Autorizzazione per entrare nell\'Hangar di Rientro e raggiungere la cabina di comando.' },
+  pass_hangar: { icon:'🎫', name:'Pass per l\'Hangar Propulsori', desc:'Trofèo del Laboratorio, ottenuto dal Cassetto di sicurezza. Per passare all\'Hangar devi risolvere TUTTI i quesiti della stanza.' },
   i_hat: { icon:'➡️', name:'Versore î', desc:'Versore dell\'asse $x$: modulo $1$, punta nel verso positivo di $x$. Si scrive $\\hat i$.' },
   j_hat: { icon:'⬆️', name:'Versore ĵ', desc:'Versore dell\'asse $y$: modulo $1$, punta nel verso positivo di $y$. Si scrive $\\hat j$.' },
   base: { icon:'🧱', name:'Base ortonormale (î, ĵ)', desc:'I due versori $\\hat i$ e $\\hat j$, perpendicolari e di modulo $1$: ogni vettore del piano si scrive come $\\vec v = v_x\\hat i + v_y\\hat j$.' },
   risultante: { icon:'🌟', name:'Vettore Risultante R', desc:'Il risultato della calibrazione: $\\vec R = \\vec A + \\vec B = 3\\hat i + 4\\hat j$, con modulo $|\\vec R|=\\sqrt{3^2+4^2}=5$.' },
-  codice_console: { icon:'🔑', name:'Codice di Sblocco Console', desc:'Sblocca la porta della cabina di comando. Dati di rotta: $R_x=3$, $R_y=4$, $|\\vec R|=5$.' },
+  codice_console: { icon:'🔑', name:'Codice di Sblocco Console', desc:'Trofèo dell\'Hangar, ottenuto dalla Calibrazione Rotta: $R_x=3$, $R_y=4$, $|\\vec R|=5$. Per accedere alla cabina devi risolvere TUTTI i quesiti dell\'Hangar.' },
   lente: { icon:'🔍', name:'Lente delle equipollenze', desc:'Due vettori sono <b>equipollenti</b> se hanno stesso modulo, stessa direzione e stesso verso (anche se applicati in punti diversi).' },
   amplificatore: { icon:'✖️', name:'Moltiplicatore scalare', desc:'Moltiplicare un vettore per uno scalare $k$: $k\\vec v$ ha modulo $|k|\\cdot|\\vec v|$, stessa direzione; se $k>0$ stesso verso, se $k<0$ verso opposto. Es. $k=3$ su $(2;1)$ dà $(6;3)$.' },
   bussola: { icon:'📡', name:'Bussola del quadrante', desc:'Il segno delle componenti dice il quadrante: $v_x=-4$, $v_y=3$ → modulo $5$, quadrante II.' },
@@ -464,16 +464,16 @@ const BOOK = [
 const HINTS = {
   pannello: { l1:'Scalare = solo un numero. Vettore = numero + direzione + verso. Chiediti: «mi serve sapere dove punta?» Attenzione alle insidiose: energia e potenza sono SCALARI; quantità di moto e campo elettrico sono VETTORI.', l2:'Vettori: forza, velocità, accelerazione, spostamento, quantità di moto, campo elettrico. Scalari: temperatura, massa, tempo, energia, potenza, pressione.' },
   drone: { l1:'Metodo punta-coda: la coda di B sta sulla punta di A; il vettore risultante R va da S alla punta di B e deve finire su G. A e B li scegli tu: conta solo che A + B sia lo spostamento totale!', l2:'Lo spostamento totale è G − S = (5;4) − (0;0) = (5;4). Scegli due vettori interi con somma (5;4): per esempio A=(2;3) e B=(3;1), oppure A=(5;0) e B=(0;4), ecc.' },
-  porta0: { l1:'La porta stagna non si apre senza una chiave… prova a risolvere il terminale del drone.', l2:'Il terminale del drone è il pannello rotondo più a destra nella stanza.' },
+  porta0: { l1:'La porta stagna si apre solo quando hai risolto TUTTI i quesiti del Ponte, non basta uno!', l2:'I 6 giochi della stanza 1: pannello di smistamento, equipollenze, percorso e spostamento, amplificatore scalare, terminale del drone, composizione di spostamenti.' },
   terminale_x: { l1:'La componente orizzontale è quella «adiacente» all\'angolo θ: quale funzione goniometrica usa il lato adiacente?', l2:'$v_x = v\\cos\\theta = 10\\cos 30^\\circ = 5\\sqrt3\\approx 8{,}66$. Il seno darebbe la componente verticale (5); la tangente dà $v\\tan\\theta\\approx 5{,}77$ e non è una componente!' },
   terminale_y: { l1:'La componente verticale è quella «opposta» all\'angolo θ: quale funzione goniometrica usa il cateto opposto?', l2:'$v_y = v\\sin\\theta = 10\\sin 30^\\circ = 5$. Attenzione a non scambiarla con $v_x\\approx 8{,}66$ né con $v\\tan\\theta\\approx 5{,}77$!' },
   cassetto: { l1:'Il modulo di un vettore è la sua lunghezza: si calcola con Pitagora dalle componenti.', l2:'$v=\\sqrt{v_x^2+v_y^2}=\\sqrt{8{,}66^2+5^2}=\\sqrt{75+25}=\\sqrt{100}=10$. (Prima combina $v_x$ e $v_y$ nello zaino!)' },
-  porta1: { l1:'Per aprire il passaggio all\'Hangar serve il Pass: lo trovi nel cassetto di sicurezza.', l2:'Apri il cassetto con il vettore scomposto e inserisci il modulo 10.' },
+  porta1: { l1:'Per passare all\'Hangar devi aver risolto TUTTI i 6 quesiti del Laboratorio.', l2:'Terminale x, terminale y, Pitagora spaziale, cassetto di sicurezza, bussola del quadrante, sottrazione vettoriale.' },
   versori: { l1:'I versori î e ĵ indicano le direzioni degli assi: il coefficiente di î è la componente x, quello di ĵ è la componente y.', l2:'$v_x=3$ e $v_y=-2$ si scrivono $3\\hat i - 2\\hat j$ (il segno segue la componente!).' },
   calibrazione: { l1:'Somma le componenti x con le x e le y con le y: poi Pitagora per il modulo.', l2:'$\\vec A=5\\hat i+1\\hat j$, $\\vec B=-2\\hat i+3\\hat j$: $R_x=5-2=3$, $R_y=1+3=4$, $|\\vec R|=\\sqrt{9+16}=5$.' },
-  porta2: { l1:'La cabina di comando si apre con il codice che ottieni dalla calibrazione della rotta.', l2:'Completa il pannello di calibrazione: $R_x=3$, $R_y=4$, $|\\vec R|=5$.' },
+  porta2: { l1:'La cabina di comando si apre solo quando tutti i 6 quesiti dell\'Hangar sono risolti.', l2:'Versori, composizione per componenti, calibrazione rotta, prodotto scalare, prodotto vettoriale, trim di equilibrio.' },
   console: { l1:'Sul display devi inserire il vettore risultante che hai trovato in Hangar: pensa alle sue componenti.', l2:'Inserisci $R_x=3$, $R_y=4$, $|\\vec R|=5$ e premi «AVVIA RIENTRO».' },
-  equipollenti: { l1:'Equipollenti = stesso modulo, stessa direzione, stesso verso. Il punto di applicazione può cambiare: guarda lunghezza e freccia, non la posizione!', l2:'Sono equipollenti ad A i vettori 1 e 5: hanno gli stessi componenti (3;2). Il 2 è l\'opposto, il 3 e il 4 cambiano verso o direzione.' },
+  equipollenti: { l1:'Equipollenti = stesso modulo, stessa direzione, stesso verso. Il punto di applicazione può cambiare: guarda lunghezza e freccia, non la posizione!', l2:'Sono equipollenti ad A i vettori con lo stesso modulo, la stessa direzione e lo stesso verso (stesse componenti, anche se disegnati altrove). L\'opposto ha le componenti cambiate di segno; gli altri differiscono per verso o direzione.' },
   scalare: { l1:'Moltiplicare per k=3 significa triplicare il modulo mantenendo direzione e verso: k·(2;1) = (k·2; k·1).', l2:'k·v = 3·(2;1) = (6;3): da O=(0;0) la punta va in (6;3).' },
   quadrante: { l1:'Il modulo è la lunghezza: Pitagora. Il segno delle componenti ti dice dove punta: v_x<0 e v_y>0 → secondo quadrante.', l2:'|v| = √((−4)² + 3²) = √25 = 5; x negativa e y positiva → quadrante II.' },
   sottrazione: { l1:'A − B = A + (−B): sottrai le componenti con il loro segno. Poi posiziona la punta di D partendo da O.', l2:'A=(4;2), B=(1;3): D = (4−1; 2−3) = (3;−1). Con O=(0;0), la punta va in (3;−1).' },
@@ -1112,6 +1112,18 @@ ROOMS.forEach(function(r){
   });
 });
 
+/* Quesiti da risolvere per poter passare alla stanza successiva: TUTTI */
+const PUZZLE_KEYS = {
+  0: ['pannello','equipollenti','percorso','scalare','drone','composizione'],
+  1: ['terminale_x','terminale_y','modulo','cassetto','quadrante','sottrazione'],
+  2: ['versori','comp_comp','calibrazione','dot','cross','equilibrio']
+};
+function roomRemaining(idx){
+  const ks = PUZZLE_KEYS[idx] || [];
+  return ks.filter(function(k){ return !state.solved[k]; });
+}
+function roomSolvedAll(idx){ return roomRemaining(idx).length === 0; }
+
 let keys = { up:false, down:false, left:false, right:false };
 let playerTarget = null;
 let pendingObjId = null;
@@ -1315,9 +1327,9 @@ function drawObjects(roomIdx, t){
       case 'pannello': drawPannello(o, t); break;
       case 'armadietto': drawArmadietto(o, t); break;
       case 'drone': drawDroneObj(o, t); break;
-      case 'porta0': drawDoor(o, has('chiave_lab'), t); break;
-      case 'porta1': drawDoor(o, has('pass_hangar'), t); break;
-      case 'porta2': drawDoor(o, has('codice_console'), t); break;
+      case 'porta0': drawDoor(o, roomSolvedAll(0), t); break;
+      case 'porta1': drawDoor(o, roomSolvedAll(1), t); break;
+      case 'porta2': drawDoor(o, roomSolvedAll(2), t); break;
       case 'terminale_x': drawScreen(o, '#ffcf6b', 'vx = v·cos θ', t, state.solved.terminale_x); break;
       case 'terminale_y': drawScreen(o, '#8fdcff', 'vy = v·sin θ', t, state.solved.terminale_y); break;
       case 'cassetto': drawCassetto(o, t); break;
@@ -1634,9 +1646,11 @@ function interactWith(id){
     case 'composizione':
       if (state.solved.composizione) return alreadySolved('La Composizione di spostamenti');
       return openComposizione();
-    case 'porta0':
-      if (has('chiave_lab')) return goRoom(1);
-      return needDialog('La <b>porta stagna</b> è bloccata: serve la <b>Chiave del Laboratorio</b>.', 'Risolvi il Terminale del Drone per ottenerla.');
+    case 'porta0': {
+      const rem = roomRemaining(0);
+      if (rem.length === 0) return goRoom(1);
+      return needDialog('La <b>porta stagna</b> è bloccata: devi risolvere <b>tutti</b> i quesiti del Ponte! Ne mancano ancora <b>' + rem.length + '</b> su ' + PUZZLE_KEYS[0].length + '.', 'Esplora bene la stanza: pannello di smistamento, equipollenze, percorso e spostamento, amplificatore scalare, terminale del drone, composizione di spostamenti.');
+    }
     case 'terminale_x':
       if (state.solved.terminale_x) return alreadySolved('Il Terminale orizzontale');
       return openTerminaleX();
@@ -1652,9 +1666,11 @@ function interactWith(id){
     case 'sottrazione':
       if (state.solved.sottrazione) return alreadySolved('Il Terminale sottrazione');
       return openSottrazione();
-    case 'porta1':
-      if (has('pass_hangar')) return goRoom(2);
-      return needDialog('Il passaggio verso l\'<b>Hangar Propulsori</b> richiede il <b>Pass</b>.', 'Aprilo dal Cassetto di sicurezza (ti serve il vettore scomposto, creato nello Zaino).');
+    case 'porta1': {
+      const rem = roomRemaining(1);
+      if (rem.length === 0) return goRoom(2);
+      return needDialog('Il passaggio verso l\'<b>Hangar Propulsori</b> si apre solo quando hai risolto <b>tutti</b> i quesiti del Laboratorio! Ne mancano ancora <b>' + rem.length + '</b> su ' + PUZZLE_KEYS[1].length + '.', 'Ricorda i 6 giochi: terminale x, terminale y, Pitagora spaziale, cassetto di sicurezza, bussola del quadrante, sottrazione vettoriale.');
+    }
     case 'versori':
       if (state.solved.versori) return alreadySolved('L\'Assemblatore dei versori');
       return openVersori();
@@ -1676,9 +1692,11 @@ function interactWith(id){
     case 'cross':
       if (state.solved.cross) return alreadySolved('Il terminale del prodotto vettoriale');
       return openCross();
-    case 'porta2':
-      if (has('codice_console')) return goRoom(3);
-      return needDialog('La porta della <b>cabina di comando</b> è sbarrata: serve il <b>Codice di Sblocco Console</b>.', 'Si ottiene risolvendo la Calibrazione Rotta.');
+    case 'porta2': {
+      const rem = roomRemaining(2);
+      if (rem.length === 0) return goRoom(3);
+      return needDialog('La porta della <b>cabina di comando</b> è sbarrata: devi risolvere <b>tutti</b> i quesiti dell\'Hangar! Ne mancano ancora <b>' + rem.length + '</b> su ' + PUZZLE_KEYS[2].length + '.', 'I 6 giochi dell\'Hangar: versori, composizione per componenti, calibrazione rotta, prodotto scalare, prodotto vettoriale, trim di equilibrio.');
+    }
   }
 }
 
@@ -2198,14 +2216,36 @@ function distToSeg(px, py, x1, y1, x2, y2){
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
 }
 function openEquipollenti(){
-  eqState = { S:24, sel:{}, items:[
-    { label:'A', x:40, y:90, vx:3, vy:2, ref:true },
-    { label:'1', x:360, y:100, vx:3, vy:2, eq:true },
-    { label:'2', x:250, y:230, vx:-3, vy:-2 },
-    { label:'3', x:60, y:200, vx:3, vy:-2 },
-    { label:'4', x:420, y:250, vx:2, vy:3 },
-    { label:'5', x:540, y:190, vx:3, vy:2, eq:true }
-  ]};
+  // ogni volta: vettore base, disposizione, orientamenti e numeri casuali
+  const bases = [[3,2],[2,3],[3,1],[1,3],[4,1],[2,1],[4,2],[1,2]];
+  const B = bases[randi(0, bases.length - 1)];
+  const bx = B[0], by = B[1];
+  const cells = shuffleArr([
+    { l:10, t:5 }, { l:220, t:5 }, { l:430, t:5 },
+    { l:10, t:160 }, { l:220, t:160 }, { l:430, t:160 }
+  ]);
+  const others = shuffleArr([
+    { vx: bx, vy: by, eq: true },
+    { vx: bx, vy: by, eq: true },
+    { vx: -bx, vy: -by, eq: false },   // opposto
+    { vx: bx, vy: -by, eq: false },    // verso verticale invertito
+    { vx: -bx, vy: by, eq: false }     // verso orizzontale invertito
+  ]);
+  const nums = shuffleArr(['1','2','3','4','5']);
+  function place(cell, vx, vy, label, ref, eq){
+    return {
+      label: label,
+      x: (vx >= 0) ? cell.l + 12 : cell.l + 178,
+      y: (vy >= 0) ? cell.t + 118 : cell.t + 18,
+      vx: vx, vy: vy, ref: !!ref, eq: !!eq
+    };
+  }
+  const items = [];
+  items.push(place(cells[0], bx, by, 'A', true, false));
+  others.forEach(function(o, i){
+    items.push(place(cells[i + 1], o.vx, o.vy, nums[i], false, o.eq));
+  });
+  eqState = { S: 24, sel: {}, items: items, bx: bx, by: by };
   openModal(
     '<h2>🔍 Terminale delle equipollenze</h2>' +
     '<p>Due vettori sono <b>equipollenti</b> se hanno lo stesso <b>modulo</b>, la stessa <b>direzione</b> e lo stesso <b>verso</b> (anche se applicati in punti diversi).</p>' +
@@ -2263,13 +2303,18 @@ function drawEqPuzzle(){
 function eqVerify(){
   const ds = eqState; const fb = $('#eq-fb'); if (!ds || !fb) return;
   const expected = [];
-  ds.items.forEach(function(it, i){ if (it.eq) expected.push(i); });
+  const eqLabels = [];
+  ds.items.forEach(function(it, i){ if (it.eq){ expected.push(i); eqLabels.push(it.label); } });
   const got = Object.keys(ds.sel).map(Number);
   const ok = got.length === expected.length && expected.every(function(i){ return ds.sel[i]; });
   if (ok){
-    fb.className = 'feedback good'; fb.textContent = '✅ Esatto! I vettori 1 e 5 sono equipollenti ad A: stesso modulo (√13), stessa direzione e stesso verso.';
+    const mod = (ds.bx * ds.bx + ds.by * ds.by);
+    fb.className = 'feedback good';
+    fb.textContent = '✅ Esatto! I vettori ' + eqLabels.join(' e ') + ' sono equipollenti ad A: stesso modulo (√' + mod + '), stessa direzione e stesso verso.';
     markSolved('equipollenti', 100); addItem('lente'); sfx('ok');
-    setTimeout(function(){ dialog('🔍 Lente delle equipollenze ottenuta!', '<p>Due vettori sono <b>equipollenti</b> se hanno stesso modulo, direzione e verso: il punto di applicazione non conta.</p><p>Attenzione: il vettore 2 è l\'<b>opposto</b> di A (stesso modulo e direzione, verso contrario)!</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
+    const opp = ds.items.filter(function(it){ return !it.ref && it.vx === -ds.bx && it.vy === -ds.by; })[0];
+    const oppTxt = opp ? 'Il vettore <b>' + opp.label + '</b> è l\'<b>opposto</b> di A (stesso modulo e direzione, verso contrario)!' : '';
+    setTimeout(function(){ dialog('🔍 Lente delle equipollenze ottenuta!', '<p>Due vettori sono <b>equipollenti</b> se hanno stesso modulo, direzione e verso: il punto di applicazione non conta.</p><p>' + oppTxt + '</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]); }, 650);
   } else {
     fb.className = 'feedback bad'; fb.textContent = '❌ Non ci siamo: controlla modulo (lunghezza), direzione (inclinazione) e verso (freccia) di ogni vettore.';
     addError();
