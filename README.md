@@ -25,12 +25,12 @@ Sei un astronauta di ritorno verso la Terra dopo una missione tra le stelle. All
 
 ### Come sono organizzate le 3 stanze (difficoltà crescente)
 
-> ⚠️ **Regola**: per aprire la porta verso la stanza successiva devi risolvere **tutti e 6** i quesiti della stanza (non basta risolverne uno). La Console Finale si sblocca dopo aver risolto tutti i quesiti delle tre stanze. Il **Terminale delle equipollenze** cambia a ogni apertura: vettore base, posizioni, orientamenti e numeri dei vettori sono generati casualmente (e i vettori da selezionare non sono sempre gli stessi).
+> ⚠️ **Regola**: per aprire la porta verso la stanza successiva devi risolvere **tutti e 6** i quesiti della stanza (non basta risolverne uno). La Console Finale si sblocca dopo aver risolto tutti i quesiti delle tre stanze. Anche il terminale **Percorso e spostamento** cambia a ogni apertura (4 configurazioni, mai la stessa due volte di seguito). Il **Terminale delle equipollenze** cambia a ogni apertura: vettore base, posizioni, orientamenti e numeri dei vettori sono generati casualmente (e i vettori da selezionare non sono sempre gli stessi).
 
 **Stanza 1 · Ponte — basi e metodi grafici**
 1. Pannello smistamento energia (12 grandezze, ordine casuale: scalari vs vettori, incl. potenza, pressione, quantità di moto, campo elettrico)
 2. Vettori equipollenti (clicca i vettori equipollenti ad A)
-3. **Percorso e spostamento** (spazio percorso = scalare vs spostamento = vettore)
+3. **Percorso e spostamento** (spazio percorso = scalare vs spostamento = vettore; 4 percorsi diversi estratti a caso a ogni apertura, mai lo stesso di fila: arrivi (3;4), (4;3), (0;6), (5;0))
 4. Moltiplicatore scalare ($k\vec v$ sulla griglia, origine $(0;0)$)
 5. Terminale del Drone (somma punta-coda a 2 vettori, origine $(0;0)$)
 6. **Composizione di spostamenti** (somma di 3 vettori a più step: punta-coda + parallelogramma)

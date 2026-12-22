@@ -483,7 +483,7 @@ const HINTS = {
   comp_comp: { l1:'Somma le componenti omonime un passo alla volta: prima A+B, poi (A+B)+C. Infine Pitagora per il modulo.', l2:'A+B = (3−2; 2+5) = (1;7); R = (1+5; 7+1) = (6;8); |R| = √(36+64) = 10.' },
   dot: { l1:'Prodotto scalare in componenti: a·b = a_x·b_x + a_y·b_y. È un numero! Il segno dice l\'angolo: >0 acuto, =0 retto, <0 ottuso.', l2:'A·B = 2·4 + 3·(−1) = 8 − 3 = 5 > 0 → angolo acuto.' },
   cross: { l1:'Prodotto vettoriale: è un vettore perpendicolare ad A e B (regola della mano destra), con componenti a_y b_z − a_z b_y, ecc.', l2:'A=(2;1;0), B=(0;1;3): A×B = (1·3−0·1; 0·0−2·3; 2·1−1·0) = (3; −6; 2); modulo √(9+36+4) = 7.' },
-  percorso: { l1:'Spazio percorso = somma di TUTTE le lunghezze dei tratti (è uno scalare). Spostamento = vettore che guarda SOLO partenza e arrivo (non il cammino!).', l2:'Tratti: 3 + 2 + 2 + 2 + 2 = 11 unità. Partenza (0;0), arrivo (3;4): spostamento = (3−0; 4−0) = (3;4), modulo √(9+16) = 5.' }
+  percorso: { l1:'Spazio percorso = somma di TUTTE le lunghezze dei tratti (è uno scalare). Spostamento = vettore che guarda SOLO partenza e arrivo (non il cammino!).', l2:'Ogni tanto il percorso cambia: somma i numeri scritti accanto alle frecce. Per lo spostamento leggi le coordinate dell\'arrivo A sull\'asse: Δ = (x_A − 0; y_A − 0), poi modulo con Pitagora.' }
 };
 
 /* ------------------------------ HUD & OVERLAY HELPERS ------------------------------ */
@@ -2872,15 +2872,39 @@ function crossVerify(){
 
 
 /* -------- 18) Percorso e spostamento (spazio percorso vs spostamento) -------- */
+const PS_CONFIGS = [
+  // A: arrivo (3;4), tratti 3-2-2-2-2 = 11
+  [{x:0,y:0},{x:3,y:0},{x:3,y:2},{x:1,y:2},{x:1,y:4},{x:3,y:4}],
+  // B: arrivo (4;3), tratti 1-2-1-2-3 = 9
+  [{x:0,y:0},{x:0,y:1},{x:2,y:1},{x:2,y:0},{x:4,y:0},{x:4,y:3}],
+  // C: arrivo (0;6) → Δx = 0, tratti 2-3-1-3-1 = 10
+  [{x:0,y:0},{x:2,y:0},{x:2,y:3},{x:1,y:3},{x:1,y:6},{x:0,y:6}],
+  // D: arrivo (5;0) → Δy = 0, tratti 4-4-2-1-2 = 13
+  [{x:0,y:0},{x:0,y:4},{x:4,y:4},{x:4,y:2},{x:5,y:2},{x:5,y:0}]
+];
+let psLastIdx = -1;
 let psState = null;
 function openPercorso(){
-  psState = {
-    P: [{x:0,y:0},{x:3,y:0},{x:3,y:2},{x:1,y:2},{x:1,y:4},{x:3,y:4}],
-    cell:50, ox:40, oy:370
-  };
+  let idx = randi(0, PS_CONFIGS.length - 1);
+  if (PS_CONFIGS.length > 1){
+    let guard = 0;
+    while (idx === psLastIdx && guard++ < 20) idx = randi(0, PS_CONFIGS.length - 1);
+  }
+  psLastIdx = idx;
+  const P = PS_CONFIGS[idx].map(function(q){ return { x: q.x, y: q.y }; });
+  const end = P[P.length - 1];
+  const segs = [];
+  for (let i = 0; i < P.length - 1; i++){
+    segs.push(Math.abs(P[i + 1].x - P[i].x) + Math.abs(P[i + 1].y - P[i].y));
+  }
+  const len = segs.reduce(function(a, b){ return a + b; }, 0);
+  const dx = end.x - P[0].x, dy = end.y - P[0].y;
+  const mod = Math.sqrt(dx * dx + dy * dy);
+  psState = { P: P, segs: segs, len: len, dx: dx, dy: dy, mod: mod, cell: 50, ox: 40, oy: 370 };
+  const pathTxt = P.slice(1).map(function(q){ return '(' + q.x + ';' + q.y + ')'; }).join(' → ');
   openModal(
     '<h2>👣 Percorso e spostamento</h2>' +
-    '<p>Il drone parte da <b>S (0;0)</b> e segue il <b>percorso</b> indicato in figura: (3;0) → (3;2) → (1;2) → (1;4) → (3;4).</p>' +
+    '<p>Il drone parte da <b>S (0;0)</b> e segue il <b>percorso</b> indicato in figura: ' + pathTxt + '.</p>' +
     '<p><b>Spazio percorso</b>: è uno <b>scalare</b>, la somma delle lunghezze di tutti i tratti.<br><b>Spostamento</b>: è un <b>vettore</b>, va dal punto di partenza a quello di arrivo (guarda solo partenza e arrivo, non il cammino!).</p>' +
     '<div class="puz-canvas-wrap"><canvas id="ps-canvas" width="620" height="410" style="background:#06101c"></canvas></div>' +
     '<div class="grid2">' +
@@ -2917,7 +2941,7 @@ function drawPsCanvas(){
   for (let i = 0; i < st.P.length - 1; i++){
     const a = g2p(st.P[i]), b = g2p(st.P[i + 1]);
     arrow(a.x, a.y, b.x, b.y, '#38f8ff', 3, 12, c);
-    const len = Math.abs(st.P[i + 1].x - st.P[i].x) + Math.abs(st.P[i + 1].y - st.P[i].y);
+    const len = st.segs[i];
     c.font = '15px "VT323", monospace'; c.fillStyle = '#9fc2dd'; c.textAlign = 'center'; c.textBaseline = 'bottom';
     if (st.P[i].x === st.P[i + 1].x) c.fillText(String(len), (a.x + b.x) / 2 + 14, (a.y + b.y) / 2 + 4);
     else c.fillText(String(len), (a.x + b.x) / 2, Math.min(a.y, b.y) - 6);
@@ -2937,23 +2961,30 @@ function drawPsCanvas(){
   c.restore();
   c.fillStyle = '#ffbe3d'; c.font = 'bold 16px "VT323", monospace'; c.textAlign = 'left'; c.textBaseline = 'bottom';
   c.fillText('spostamento', s1.x + 8, s1.y - 26);
-  c.fillStyle = '#38f8ff'; c.fillText('percorso', g2p({x:5,y:3}).x + 10, g2p({x:5,y:3}).y + 10);
+  c.fillStyle = '#38f8ff'; c.fillText('percorso', g2p({x:7,y:5}).x + 10, g2p({x:7,y:5}).y + 10);
+  const end = st.P[st.P.length - 1];
   c.font = '14px "VT323", monospace'; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = '#9fc2dd';
-  c.fillText('S = (0;0) · arrivo = (3;4)', 10, 402);
+  c.fillText('S = (0;0) · arrivo = (' + end.x + ';' + end.y + ')', 10, 402);
 }
 function psVerify(){
-  const fb = $('#ps-fb'); if (!fb) return;
+  const fb = $('#ps-fb'); if (!fb || !psState) return;
+  const st = psState;
   const len = parseFloat($('#ps-len').value), mod = parseFloat($('#ps-mod').value);
   const dx = parseFloat($('#ps-dx').value), dy = parseFloat($('#ps-dy').value);
   if ([len, mod, dx, dy].some(function(v){ return isNaN(v); })){ fb.className = 'feedback bad'; fb.textContent = 'Compila tutti e quattro i campi.'; return; }
-  if (Math.abs(len - 11) < 0.01 && Math.abs(mod - 5) < 0.01 && Math.abs(dx - 3) < 0.01 && Math.abs(dy - 4) < 0.01){
-    fb.className = 'feedback good'; fb.textContent = '✅ Esatto! Spazio percorso 11 unità; spostamento (3;4), modulo 5.';
+  if (Math.abs(len - st.len) < 0.01 && Math.abs(mod - st.mod) < 0.01 && Math.abs(dx - st.dx) < 0.01 && Math.abs(dy - st.dy) < 0.01){
+    fb.className = 'feedback good'; fb.textContent = '✅ Esatto! Spazio percorso ' + st.len + ' unità; spostamento (' + st.dx + ';' + st.dy + '), modulo ' + st.mod + '.';
     markSolved('percorso', 120); addItem('percorso'); sfx('ok');
+    const end = st.P[st.P.length - 1];
     setTimeout(function(){
-      dialog('👣 Spazio percorso e spostamento!', '<p><b>Spazio percorso</b> (scalare): $3+2+2+2+2=11$ unità — dipende dal cammino.</p><p><b>Spostamento</b> (vettore): $(3-0;\\ 4-0)=(3;4)$, modulo $\\sqrt{3^2+4^2}=5$ — dipende solo da partenza e arrivo.</p><p>Lo spazio percorso è sempre $\\ge$ del modulo dello spostamento (uguali solo se il cammino è rettilineo).</p>', [{label:'Continua', cls:'primary', fn:'closeModal()'}]);
+      dialog('👣 Spazio percorso e spostamento!',
+        '<p><b>Spazio percorso</b> (scalare): $' + st.segs.join('+') + '=' + st.len + '$ unità — dipende dal cammino.</p>' +
+        '<p><b>Spostamento</b> (vettore): $(' + end.x + '-0;\\ ' + end.y + '-0)=(' + st.dx + ';' + st.dy + ')$, modulo $\\sqrt{' + st.dx + '^2+' + st.dy + '^2}=' + st.mod + '$ — dipende solo da partenza e arrivo.</p>' +
+        '<p>Lo spazio percorso è sempre $\\ge$ del modulo dello spostamento (uguali solo se il cammino è rettilineo).</p>',
+        [{label:'Continua', cls:'primary', fn:'closeModal()'}]);
     }, 650);
   } else {
-    fb.className = 'feedback bad'; fb.textContent = '❌ Ricontrolla: lo spazio percorso somma TUTTI i tratti (3+2+2+2+2); lo spostamento guarda solo partenza e arrivo: Δ = (x_f−x_i; y_f−y_i), modulo con Pitagora.';
+    fb.className = 'feedback bad'; fb.textContent = '❌ Ricontrolla: lo spazio percorso somma TUTTI i tratti (leggi i numeri accanto alle frecce); lo spostamento guarda solo partenza e arrivo: Δ = (x_f−x_i; y_f−y_i), modulo con Pitagora.';
     addError();
   }
 }
